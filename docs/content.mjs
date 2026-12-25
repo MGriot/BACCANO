@@ -115,14 +115,14 @@ export const SECTIONS = [
   en: ['Getting started', `<p>One device hosts the room: a PC, an Android phone or any computer with Node. That is <b>the table</b>. Everyone else scans a QR code and plays in their phone's browser: nothing to install, no accounts, no internet server.</p>
 <ol><li>Open Baccano on the hosting device.</li><li>The others, on the same Wi-Fi network, scan the QR code.</li><li>Each person types a name and joins.</li><li>At the table, tap a game, read the rules and press <b>Play</b>.</li></ol>${shot('lobby', 'en', 'The table: QR code and players on the left, games on the right')}<p>Two people are enough for the first games, four unlock them all. The limit is 20.</p>`] },
 { id: 'install',
-  it: ['Installazione', `<p>I pacchetti già pronti non sono nella repository, perché superano i limiti di GitHub. Si creano con i comandi in <a href="#it-build">Compilare</a> e finiscono nella cartella ${c('pacchetti/')}.</p>
+  it: ['Installazione', `<p>I pacchetti si scaricano dall'<a href="https://github.com/MGriot/BACCANO/releases/latest">ultima release</a>. Per crearli da sé ci sono i comandi in <a href="#it-build">Compilare e provare</a>.</p>
 ${table(['Sistema', 'File o comando'], [['Windows, con installazione', c('Baccano-Installa-1.3.0.exe')], ['Windows, senza installare', c('Baccano-Portatile-1.3.0.exe')], ['Android 8 o successivo', c('Baccano-1.3.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', vedi sotto']])}
 <h3>Windows</h3><p>Al primo avvio il firewall chiede il permesso: serve per le <b>reti private</b>, altrimenti i telefoni non entrano. SmartScreen può mostrare un avviso perché l'eseguibile non è firmato. ${c('F11')} attiva lo schermo intero.</p>
 <h3>Android</h3><p>L'APK ha una firma di prova. Va permessa l'installazione da origini sconosciute.</p>
 <h3>Qualsiasi computer con Node</h3>${pre(`cd desktop
 npm install
 npm run serve`)}<p>Poi si apre nel browser l'indirizzo stampato, che contiene la chiave del tavolo. Va tenuto per sé: chi lo apre prende il controllo del tavolo.</p>`],
-  en: ['Installation', `<p>Ready-made packages are not in the repository, because they exceed GitHub's limits. Create them with the commands in <a href="#en-build">Building</a>; they end up in the ${c('pacchetti/')} folder.</p>
+  en: ['Installation', `<p>Download the packages from the <a href="https://github.com/MGriot/BACCANO/releases/latest">latest release</a>. To build them yourself, see <a href="#en-build">Building and testing</a>.</p>
 ${table(['System', 'File or command'], [['Windows, installer', c('Baccano-Installa-1.3.0.exe')], ['Windows, portable', c('Baccano-Portatile-1.3.0.exe')], ['Android 8 or later', c('Baccano-1.3.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', see below']])}
 <h3>Windows</h3><p>On first launch the firewall asks for permission: allow it on <b>private networks</b>, or phones won't be able to join. SmartScreen may show a warning because the executable isn't signed. ${c('F11')} toggles full screen.</p>
 <h3>Android</h3><p>The APK has a debug signature. You need to allow installation from unknown sources.</p>

@@ -12,7 +12,14 @@ Venti giochi di società più le missioni segrete, in italiano, inglese, spagnol
 
 **Documentazione completa**: [mgriot.github.io/BACCANO](https://mgriot.github.io/BACCANO/#it-start), in italiano e inglese. Funziona anche senza internet: apri `docs/index.html` nel browser.
 
-## Provarlo subito
+## Scaricare
+
+I pacchetti sono nell'[ultima release](https://github.com/MGriot/BACCANO/releases/latest):
+
+- **Windows**: `Baccano-Installa` installa l'app, `Baccano-Portatile` funziona senza installazione. Permetti a Baccano di passare dal firewall sulle **reti private**, altrimenti i telefoni non entrano. SmartScreen può mostrare un avviso perché l'eseguibile non è firmato.
+- **Android 8 o successivo**: il file `.apk`. Va permessa l'installazione da origini sconosciute, perché ha una firma di prova.
+
+## Avviare dal codice
 
 Serve [Node](https://nodejs.org) 22 o successivo.
 
@@ -26,17 +33,14 @@ Apri l'indirizzo stampato sul computer che ospita, poi inquadra il codice QR con
 
 `npm start` apre invece la versione desktop.
 
-## Pacchetti
-
-I pacchetti già pronti non sono nella repository, perché superano i limiti di GitHub. Per crearli:
+## Creare i pacchetti
 
 | Sistema | Comando | Risultato |
 |---|---|---|
 | Windows | `cd desktop`, poi `npm run dist` | `.exe` con installazione e portatile, in `pacchetti/` |
 | Android 8 o successivo | `cd android`, poi `./gradlew assembleDebug` | `.apk` in `android/app/build/outputs/apk/debug/` |
 
-- **Windows**: permetti a Baccano di passare dal firewall sulle **reti private**, altrimenti i telefoni non entrano. SmartScreen può mostrare un avviso perché l'eseguibile non è firmato.
-- **Android**: per compilare servono JDK 17 e Android SDK 36. L'APK ha una firma di prova.
+Per compilare la versione Android servono JDK 17 e Android SDK 36.
 
 ## Collegare i telefoni
 

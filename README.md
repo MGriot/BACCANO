@@ -12,7 +12,14 @@ Twenty party games plus secret missions, in Italian, English, Spanish, French an
 
 **Full documentation**: [mgriot.github.io/BACCANO](https://mgriot.github.io/BACCANO/#en-start), in English and Italian. It also works offline: open `docs/index.html` in a browser.
 
-## Quick start
+## Download
+
+Get the packages from the [latest release](https://github.com/MGriot/BACCANO/releases/latest):
+
+- **Windows**: `Baccano-Installa` is the installer, `Baccano-Portatile` runs without installing. Allow Baccano through the firewall on **private networks**, or phones won't be able to join. SmartScreen may show a warning because the executable isn't signed.
+- **Android 8 or later**: the `.apk`. You need to allow installation from unknown sources, because it has a debug signature.
+
+## Run from source
 
 You need [Node](https://nodejs.org) 22 or later.
 
@@ -26,17 +33,14 @@ Open the printed address on the hosting computer, then scan the QR code with pho
 
 `npm start` opens the desktop version instead.
 
-## Packages
-
-Ready-made packages are not in the repository, because they exceed GitHub's limits. To create them:
+## Building the packages
 
 | System | Command | Result |
 |---|---|---|
 | Windows | `cd desktop`, then `npm run dist` | Installer and portable `.exe` in `pacchetti/` |
 | Android 8 or later | `cd android`, then `./gradlew assembleDebug` | `.apk` in `android/app/build/outputs/apk/debug/` |
 
-- **Windows**: allow Baccano through the firewall on **private networks**, or phones won't be able to join. SmartScreen may show a warning because the executable isn't signed.
-- **Android**: building needs JDK 17 and Android SDK 36. The APK has a debug signature.
+Building for Android needs JDK 17 and Android SDK 36.
 
 ## Connecting phones
 
