@@ -1,0 +1,4 @@
+# Le terminazioni di riga restano come sono nei file
+* -text
+*.png binary
+*.jar binary

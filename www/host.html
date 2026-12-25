@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' ws:">
+<title>Baccano</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/screens.css">
+</head>
+<body class="host">
+<div id="lobby" class="lobby">
+  <header class="bar">
+    <h1>Baccano</h1>
+    <button class="btn sm ghost" id="lang-btn" type="button"></button>
+    <button class="btn sm ghost" id="settings-btn" type="button"></button>
+  </header>
+  <aside class="stage welcome">
+    <div class="invite" id="invite"></div>
+    <section class="stack crew"><h2 id="count"></h2><div class="row" id="roster"></div>
+      <button class="btn ghost" id="me-too" data-t="meToo"></button></section>
+  </aside>
+  <main class="catalog">
+    <div class="catalog-top"><h2 data-t="pickGame"></h2><div class="row"><button class="btn" id="vote" data-t="vote"></button><button class="btn secondary" id="random" data-t="random"></button></div></div>
+    <p id="news" class="note" role="status" hidden></p>
+    <div id="games"></div>
+  </main>
+</div>
+<div id="table" class="table stage" hidden>
+  <header class="table-top"><b id="game-name"></b><button class="btn sm ghost" id="rules" data-t="rules"></button><button class="btn sm ghost" id="show-invite" data-t="invite"></button><button class="btn sm ghost icon" id="table-settings" data-ta="settings"></button><button class="btn sm ghost" id="quit" data-t="close"></button></header>
+  <main id="stage" class="stack stage-view"></main>
+</div>
+<main id="mine" class="mine" hidden><header class="me"><span class="chip" id="me-name"></span><b id="me-score"></b><button class="btn sm ghost" id="me-rules" data-t="rules" hidden></button></header><section id="view" class="stack view"></section>
+  <details id="mission" class="mission" hidden><summary data-t="mission"></summary><p id="mission-text"></p><div class="row"><button class="btn sm" data-m="done" data-t="missionDone"></button><button class="btn sm secondary" data-m="new" data-t="missionCaught"></button></div></details></main>
+<nav id="tabs" class="tabs" hidden data-ta="screens"><button data-tab="table" aria-pressed="true" data-t="tabTable"></button><button data-tab="mine" aria-pressed="false" data-t="tabMine"></button></nav>
+<dialog id="dlg"><div id="dlg-body" class="stack"></div></dialog>
+<p id="status" class="toast" role="status" hidden></p>
+<script type="module" src="js/host.js"></script>
+</body>
+</html>

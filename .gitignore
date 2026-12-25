@@ -1,0 +1,11 @@
+node_modules/
+pacchetti/
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+*.log
+Thumbs.db
+.DS_Store

@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'it.baccano.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'it.baccano.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 4
+        versionName '1.3.0'
+    }
+    // Le pagine sono le stesse della versione desktop: una sola copia, in /www.
+    sourceSets { main { assets.srcDirs = ['../../www'] } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    buildTypes { release { minifyEnabled false } }
+}

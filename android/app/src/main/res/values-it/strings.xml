@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_server">Baccano non riesce ad aprire una porta di rete su questo telefono. Chiudi le altre app e riprova.</string>
+    <string name="hotspot_failed">La rete non parte. Spegni l\'hotspot o il risparmio energetico e riprova.</string>
+    <string name="hotspot_denied">Questo telefono non permette di creare reti. Usa un Wi-Fi o l\'hotspot di un altro.</string>
+    <string name="hotspot_location">Per creare la rete, questa versione di Android vuole la posizione accesa. Accendila e riprova.</string>
+    <string name="hotspot_permission">Senza il permesso non posso creare la rete. Puoi darlo dalle impostazioni dell\'app.</string>
+    <string name="leave_title">Chiudere Baccano?</string>
+    <string name="leave_text">La stanza si chiude per tutti.</string>
+    <string name="leave_yes">Chiudi</string>
+    <string name="leave_no">Resta</string>
+    <string name="room_open">La stanza è aperta</string>
+    <string name="room_back">Tocca per tornare al tavolo</string>
+</resources>

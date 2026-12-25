@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baccano: guida di stile</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="../www/css/app.css"><link rel="stylesheet" href="../www/css/screens.css">
+<style>
+ main{max-width:var(--layout-max);margin:auto;padding:var(--space-6);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-16)}
+ main>section{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-6);min-width:0}
+ .bar{position:sticky;top:0;z-index:var(--z-bar);display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;padding:var(--space-3) var(--space-6);background:var(--bg-inverse);color:var(--text-on-inverse)}
+ .bar b{margin-right:auto}.bar select{min-height:var(--touch-min);background:var(--bg-page);color:var(--text-default);border:0;padding:0 var(--space-3)}
+ .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--space-4)}
+ .sw{font-size:var(--text-caption);line-height:1.35}.sw i{display:block;height:64px;border:1px solid var(--border-default);margin-bottom:var(--space-2)}
+ .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--space-8);align-items:start}
+ .phone{width:min(100%,375px);border:var(--stroke-control) solid var(--border-strong);background:var(--bg-page);padding:var(--space-4)}
+ .host{padding:var(--space-6)}
+ table{border-collapse:collapse;width:100%;font-size:var(--text-small)}td,th{text-align:left;padding:var(--space-2);border-bottom:1px solid var(--border-default)}
+</style>
+</head>
+<body class="ready">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs id="defs"></defs></svg>
+<div class="bar"><b>Baccano / guida di stile</b>
+ <label>Vista <select id="cvd"><option value="">normale</option><option>protanopia</option><option>deuteranopia</option><option>tritanopia</option><option>grigi</option></select></label>
+ <button class="btn sm" id="theme">Passa allo scuro</button></div>
+<main id="main">
+<section><h1>Confronto palette</h1><div class="cols" id="compare" style="gap:var(--space-4);grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))"></div></section>
+<section aria-label="Firma visiva"><div class="stage host"><span class="fit">Baccano</span><span class="fit">Tombola</span><span class="fit">Patata Bollente</span><span class="fit">Dito Svelto</span></div>
+<p class="muted">La firma: ogni nome riempie la riga. Il font si stringe o si allarga, e quando non basta cresce.</p></section>
+
+<section><h1>Manifesti</h1><p class="muted">Il colore dice la famiglia del gioco. Tratteggiato: mancano giocatori.</p><div class="grid" id="posters"></div></section>
+
+<section><h1>Schermate di esempio</h1><div class="cols">
+ <div class="stage host stack"><p class="muted">Schermo principale (PC, TV o telefono che ospita)</p><span class="fit">Patata</span><span class="fit">Bollente</span><p>Di' una parola della categoria e passa la patata. Se scoppia da te, perdi.</p><div class="row"><span class="chip" style="--chip:var(--player-1)">Nonna Pina</span><span class="chip" style="--chip:var(--player-3)">Luca</span><span class="chip" style="--chip:var(--player-2)">Sara</span></div><button class="btn lg">Si comincia</button></div>
+ <div class="phone stack"><div class="row"><span class="chip" style="--chip:var(--player-3)">Luca</span><b style="margin-left:auto">12 punti</b></div><div class="time"><i style="transform:scaleX(.6)"></i><span>12</span></div><h2>Quale pianeta ha più anelli?</h2><div class="opts"><button class="opt"><span class="key">A</span>Marte</button><button class="opt" aria-pressed="true"><span class="key">B</span>Saturno</button><button class="opt"><span class="key">C</span>Venere</button><button class="opt"><span class="key">D</span>Mercurio</button></div></div>
+ <div class="phone stack"><h2>La tua parola</h2><button class="secret" onclick="this.classList.toggle('open');this.firstElementChild.textContent=this.classList.contains('open')?'Ombrellone':'Tocca per vedere'"><span class="big">Tocca per vedere</span><span class="muted">Copri lo schermo con la mano</span></button><button class="btn">Ho letto</button></div>
+</div></section>
+
+<section><h1>Colori</h1><div class="grid" id="colors"></div><h2>Giocatori</h2><div class="row" id="players"></div><h2>Contrasti</h2><div style="overflow:auto"><table><thead><tr><th>Testo o elemento<th>Sfondo<th>Rapporto<th>Esito</tr></thead><tbody id="ratios"></tbody></table></div></section>
+
+<section><h1>Testi</h1><div class="stack">
+ <p style="font-size:var(--text-display);font-weight:var(--weight-black);line-height:1">Chi ha riso?</p><p class="big">Tutti zitti, tocca a Sara</p><h1>Il giro è finito</h1><h2>Scegli chi votare</h2><h3>Mancano due risposte</h3><p>Corpo: leggi la domanda ad alta voce, poi conta fino a tre e indicate tutti insieme.</p><p class="small muted">Piccolo: puoi cambiare risposta finché non scade il tempo.</p></div></section>
+
+<section><h1>Componenti</h1><div class="cols">
+ <div class="stack"><h3>Bottoni</h3><div class="row"><button class="btn">Primario</button><button class="btn secondary">Secondario</button><button class="btn ghost">Contorno</button><button class="btn danger">Caccia via</button></div><div class="row"><button class="btn sm">Piccolo</button><button class="btn">Medio</button><button class="btn lg">Grande</button></div><div class="row"><button class="btn icon" aria-label="Chiudi">✕</button><button class="btn" disabled>Spento</button><button class="btn busy">Carico</button></div></div>
+ <div class="stack"><h3>Campi</h3><label class="field">Come ti chiami?<input class="input" placeholder="Il tuo nome"></label><label class="field">Come ti chiami?<input class="input" value="Luca" aria-invalid="true"></label><p class="error">C'è già un Luca: aggiungi qualcosa.</p><label class="check"><input type="checkbox" checked> Domande pepate</label><label class="field">Quanto?<input class="range" type="range"></label></div>
+ <div class="stack"><h3>Scelte</h3><div class="opts"><button class="opt">Normale</button><button class="opt" aria-pressed="true">Scelta</button><button class="opt hit" disabled>Giusta</button><button class="opt" disabled>Spenta</button></div></div>
+ <div class="stack"><h3>Lingua e interruttori</h3><div class="langs"><button aria-pressed="true">Italiano</button><button aria-pressed="false">English</button><button aria-pressed="false">Español</button></div><div class="switches"><label class="check switch"><span>Suoni</span><input type="checkbox" role="switch" checked></label><label class="check switch"><span>Domande pepate</span><input type="checkbox" role="switch"></label></div></div>
+ <div class="stack"><h3>Punteggi</h3><div class="win"><p class="big">Vince Pina</p></div><ul class="rows bars"><li class="first" style="--fill:1"><span class="dot" style="--chip:var(--player-1)">N</span>Nonna Pina<b>18</b></li><li style="--fill:.67"><span class="dot" style="--chip:var(--player-3)">L</span>Luca<b>12</b></li></ul></div>
+ <div class="stack"><h3>Cartella e tabellone</h3><div class="ticket" id="ticket"></div><div class="board" id="board"></div></div>
+ <div class="stack"><h3>Scala, carte, avviso</h3><div class="scale"><span class="goal" style="left:55%;width:16%"></span><span class="pin chip" style="left:30%">Sara</span></div><div class="cards"><span class="card"><i>🐙</i>Polpo</span><span class="card mine"><i>🦀</i>Granchio</span><span class="card dead"><i>🐡</i>Pesce palla</span></div><p class="note">Luca si è scollegato. Il gioco continua.</p></div>
+</div></section>
+
+<section><h1>Spazi e forme</h1><div class="row" id="spaces" style="align-items:end"></div><p class="muted">Angoli sempre vivi. Nessuna ombra, tranne sotto le finestre di dialogo. Transizioni di 120 e 240 ms, spente se il sistema chiede meno movimento.</p></section>
+</main>
+<script src="tokens.data.js"></script>
+<script type="module">
+import {fit,autofit} from '../www/js/fit.js';
+import {lines} from '../www/js/ui.js';
+const $=s=>document.querySelector(s), el=(t,c,h)=>{const e=document.createElement(t);e.className=c||'';e.innerHTML=h||'';return e}, val=n=>getComputedStyle(document.documentElement).getPropertyValue('--'+n).trim();
+const lum=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4).reduce((s,c,i)=>s+c*[.2126,.7152,.0722][i],0);
+const ratio=(a,b)=>{const[x,y]=[lum(a),lum(b)].sort((m,n)=>n-m);return(x+.05)/(y+.05)};
+function draw(){
+ $('#colors').replaceChildren(...TOKENS.roles.map(r=>el('div','sw',`<i style="background:var(--${r})"></i><b>${r}</b><br>${val(r)}`)));
+ $('#ratios').replaceChildren(...TOKENS.contrast.map(([f,b,min])=>{const r=ratio(val(f),val(b));return el('tr','',`<td>${f}<td>${b}<td>${r.toFixed(2)}<td>${r<min?'NON PASSA':r>=7?'AAA':min===3?'AA (grafica)':'AA'}`)}));
+ document.body.dataset.fail=TOKENS.contrast.filter(([f,b,m])=>ratio(val(f),val(b))<m).length;
+}
+$('#compare').append(...TOKENS.palettes.map(([id,label])=>{const c=el('div','',`<div class="stage stack" style="padding:var(--space-4)"><span class="fit">${label}</span><span class="fit">Patata Bollente</span><p class="muted">Se scoppia da te, perdi.</p><div class="row"><span class="chip" style="--chip:var(--player-3)">Luca</span><span class="chip" style="--chip:var(--player-2)">Sara</span></div><button class="btn">Si comincia</button></div><div class="stack" style="padding:var(--space-4);background:var(--bg-page);color:var(--text-default);border:2px solid var(--border-default)"><div class="time"><i style="transform:scaleX(.6)"></i><span>12</span></div><h3>Quale pianeta ha più anelli?</h3><div class="opts"><button class="opt"><span class="key">A</span>Marte</button><button class="opt" aria-pressed="true"><span class="key">B</span>Saturno</button></div><button class="btn secondary">Cambia risposta</button></div>`);c.dataset.palette=id;return c}));
+$('#players').append(...Array.from({length:12},(_,i)=>{const c=el('span','chip','Giocatore '+(i+1));c.style.setProperty('--chip',`var(--player-${i+1})`);return c}));
+[4,0,23,0,41,0,60,72,0].forEach((n,i)=>$('#ticket').append(n?el('button','',n):el('span')));$('#ticket').children[2].setAttribute('aria-pressed','true');
+$('#posters').append(...[['Indovina la foto','guess'],['Obbligo o verità','know'],['Tombola','luck'],['Patata bollente','fast'],['Parole vietate','guess few']].map(([n,k])=>el('button','game poster '+k,`<span class="name">${lines(n).map(x=>`<span class="fit" data-grow="1.9">${x}</span>`).join(' ')}</span><span class="need">Da 3 giocatori in su</span>`)));
+for(let i=1;i<=20;i++)$('#board').append(el('span',[4,11,17].includes(i)?'on':'',i));
+[1,2,3,4,6,8,12,16].forEach(n=>{const s=el('span','small',`<i style="display:block;background:var(--selected);width:var(--space-${n});height:var(--space-${n})"></i>${n}`);$('#spaces').append(s)});
+const M={protanopia:'0.152286 1.052583 -0.204868 0 0 0.114503 0.786281 0.099216 0 0 -0.003882 -0.048116 1.051998 0 0 0 0 0 1 0',deuteranopia:'0.367322 0.860646 -0.227968 0 0 0.280085 0.672501 0.047413 0 0 -0.011820 0.042940 0.968881 0 0 0 0 0 1 0',tritanopia:'1.255528 -0.076749 -0.178779 0 0 -0.078411 0.930809 0.147602 0 0 0.004733 0.691367 0.303900 0 0 0 0 0 1 0',grigi:'0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0.2126 0.7152 0.0722 0 0 0 0 0 1 0'};
+$('#defs').innerHTML=Object.entries(M).map(([k,v])=>`<filter id="${k}"><feColorMatrix values="${v}"/></filter>`).join('');
+$('#cvd').onchange=e=>$('#main').style.filter=e.target.value?`url(#${e.target.value})`:'';
+$('#theme').onclick=e=>{const d=document.documentElement,k=d.dataset.theme==='dark';d.dataset.theme=k?'light':'dark';e.target.textContent=k?'Passa allo scuro':'Passa al chiaro';draw()};
+draw();autofit();
+</script>
+</body></html>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_server">Baccano kann auf diesem Handy keinen Netzwerkport öffnen. Schließ andere Apps und versuch es noch einmal.</string>
+    <string name="hotspot_failed">Das Netzwerk startet nicht. Schalte Hotspot oder Energiesparmodus aus und versuch es noch einmal.</string>
+    <string name="hotspot_denied">Dieses Handy erlaubt keine eigenen Netzwerke. Nutze ein WLAN oder den Hotspot einer anderen Person.</string>
+    <string name="hotspot_location">Um das Netzwerk zu erstellen, braucht diese Android-Version den Standort. Schalte ihn ein und versuch es noch einmal.</string>
+    <string name="hotspot_permission">Ohne die Berechtigung kann das Netzwerk nicht erstellt werden. Du kannst sie in den App-Einstellungen erteilen.</string>
+    <string name="leave_title">Baccano schließen?</string>
+    <string name="leave_text">Der Raum wird für alle geschlossen.</string>
+    <string name="leave_yes">Schließen</string>
+    <string name="leave_no">Bleiben</string>
+    <string name="room_open">Der Raum ist offen</string>
+    <string name="room_back">Tippen, um zum Tisch zurückzukehren</string>
+</resources>

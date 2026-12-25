@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' ws:">
+<title>Baccano</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/app.css"><link rel="stylesheet" href="css/screens.css">
+</head>
+<body class="player">
+<header class="me" id="me" hidden><span class="chip" id="me-name"></span><b id="me-score"></b><button class="btn sm ghost icon" id="me-lang" type="button" data-ta="language"></button><button class="btn sm ghost" id="me-rules" data-t="rules" hidden></button></header>
+<main id="main">
+  <form id="join" class="join stage" hidden>
+    <h1 class="fit">Baccano</h1>
+    <label class="field"><span data-t="askName"></span><input class="input" id="name" maxlength="16" autocomplete="off" enterkeyhint="go" data-tp="yourName" aria-describedby="join-err"></label>
+    <p id="join-err" class="note" role="alert" hidden></p>
+    <button class="btn lg" data-t="enter"></button>
+    <p class="muted small" data-t="noInstall"></p>
+    <div id="lang" class="lang"></div>
+  </form>
+  <section id="view" class="stack view" hidden></section>
+  <details id="mission" class="mission" hidden><summary data-t="mission"></summary><p id="mission-text"></p><div class="row"><button class="btn sm" data-m="done" data-t="missionDone"></button><button class="btn sm secondary" data-m="new" data-t="missionCaught"></button></div></details>
+</main>
+<dialog id="dlg"><div id="dlg-body" class="stack"></div></dialog>
+<p id="status" class="toast" role="status" hidden></p>
+<script type="module" src="js/player.js"></script>
+</body>
+</html>
