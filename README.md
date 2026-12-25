@@ -10,7 +10,7 @@ Twenty party games plus secret missions, in Italian, English, Spanish, French an
 |---|---|---|---|
 | ![Joining with a name](docs/img/phone-join-en.png) | ![Covered secret card](docs/img/phone-secret-en.png) | ![Quiz question](docs/img/phone-quiz-en.png) | ![Tombola cards](docs/img/phone-tombola-en.png) |
 
-**Full documentation**: [`docs/index.html`](docs/index.html), in English and Italian. GitHub shows its source; download the repository and open the file in a browser to read it.
+**Full documentation**: [mgriot.github.io/BACCANO](https://mgriot.github.io/BACCANO/#en-start), in English and Italian. It also works offline: open `docs/index.html` in a browser.
 
 ## Quick start
 

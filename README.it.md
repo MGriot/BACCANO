@@ -10,7 +10,7 @@ Venti giochi di società più le missioni segrete, in italiano, inglese, spagnol
 |---|---|---|---|
 | ![Ingresso con il nome](docs/img/phone-join-it.png) | ![Carta segreta coperta](docs/img/phone-secret-it.png) | ![Domanda del quiz](docs/img/phone-quiz-it.png) | ![Cartelle della tombola](docs/img/phone-tombola-it.png) |
 
-**Documentazione completa**: [`docs/index.html`](docs/index.html), in italiano e inglese. GitHub ne mostra il codice: per leggerla scarica la repository e apri il file nel browser.
+**Documentazione completa**: [mgriot.github.io/BACCANO](https://mgriot.github.io/BACCANO/#it-start), in italiano e inglese. Funziona anche senza internet: apri `docs/index.html` nel browser.
 
 ## Provarlo subito
 
