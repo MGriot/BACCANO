@@ -1,9 +1,10 @@
 // Partite intere giocate da robot che premono a caso, con orologio finto e risultati ripetibili.
 import assert from 'node:assert/strict';
 import { Room } from '../www/js/room.js';
+import { DIALS, TILES } from '../www/js/colour.js';
 
 export const rng = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-const KNOWN = new Set(['h', 'p', 'big', 'secret', 'opts', 'ctl', 'time', 'rows', 'scale', 'range', 'in', 'photoin', 'photo', 'ticket', 'board', 'cards', 'check', 'forbid', 'games']);
+const KNOWN = new Set(['h', 'p', 'big', 'secret', 'opts', 'ctl', 'time', 'rows', 'scale', 'range', 'in', 'photoin', 'photo', 'ticket', 'board', 'cards', 'check', 'forbid', 'games', 'tints', 'mix', 'dial', 'palette']);
 
 export const LINGUE = ['it', 'en', 'es', 'fr', 'de'];
 // lang è la lingua del tavolo; con mix ogni telefono ne usa una diversa.
@@ -40,6 +41,8 @@ export function play(w, gameId, { drops = false } = {}) {
     if (!b) continue;
     if (b.t === 'opts') { const o = pick(r, b.o); if (o) w.act(i, b.a, o[0]); }
     if (b.t === 'range') w.act(i, b.a, Math.floor(r() * 101));
+    if (b.t === 'dial') w.act(i, b.a, DIALS[b.mode].max.map(m => Math.floor(r() * m)));
+    if (b.t === 'palette') w.act(i, b.a, Math.floor(r() * TILES.length));
     if (b.t === 'in') w.act(i, b.a, Array.from({ length: b.n }, () => 'cosa' + Math.floor(r() * 1e6)));
     if (b.t === 'photoin') w.act(i, b.a, { src: 'data:image/jpeg;base64,AAAA', x: 'Zia' });
     if (b.t === 'ticket') w.act(i, b.a, pick(r, b.rows.flat()));

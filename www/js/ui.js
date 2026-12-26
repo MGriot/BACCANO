@@ -2,6 +2,7 @@
 import { fit } from './fit.js';
 import { LANGS, T, lang } from './i18n.js';
 import { FAMILIES, KIND } from './kinds.js';
+import { COLS, DIALS, TILES, tileName } from './colour.js';
 
 export function el(tag, props = {}, ...kids) {
   const e = document.createElement(tag);
@@ -33,6 +34,7 @@ export function lines(name) {
 }
 const poster = name => el('span', { className: 'name' }, lines(name).flatMap((x, i) => [i ? ' ' : null, el('span', { className: 'fit', 'data-grow': 1.9 }, x)]));
 let family = 'all'; // filtro scelto: resta quando l'elenco si ridisegna
+const tint = (c, className = 'tint') => el('span', { className, style: 'background:' + c });
 const LETTERS = 'ABCDEFGH', E = {
   h: b => el('h2', {}, b.x),
   p: b => el('p', { className: b.m ? 'muted' : '' }, b.x),
@@ -45,7 +47,7 @@ const LETTERS = 'ABCDEFGH', E = {
   opts: (b, act) => el('div', { className: 'opts' + (b.two ? ' two' : '') }, b.o.map(([v, label, x = {}], i) =>
     el('button', {
       type: 'button', className: (b.hot ? 'btn lg' : 'opt') + (b.huge ? ' huge' : '') + (x.hit ? ' hit' : ''), disabled: b.off || x.off, 'aria-pressed': b.hot ? null : String(b.sel === v), on: { click: () => act(b.a, v) },
-    }, b.keys && el('span', { className: 'key k' + i % 4 }, LETTERS[i] ?? ''), x.c && el('span', { className: 'dot', chip: x.c }, label[0]),
+    }, b.keys && el('span', { className: 'key k' + i % 4 }, LETTERS[i] ?? ''), x.c && el('span', { className: 'dot', chip: x.c }, label[0]), x.tint && tint(x.tint),
       el('span', {}, label, x.by && el('span', { className: 'small', style: 'display:block' }, x.by)), x.n > 0 && el('span', { className: 'n' }, String(x.n))))),
   ctl: (b, act) => el('div', { className: 'ctl' }, b.o.map(([a, label, cls = '', v]) => el('button', { type: 'button', className: 'btn ' + cls, on: { click: () => act('ctl:' + a, v) } }, label))),
   time(b) {
@@ -87,6 +89,26 @@ const LETTERS = 'ABCDEFGH', E = {
   ticket: (b, act) => el('div', { className: 'ticket', role: 'group', 'aria-label': T.ticket }, b.rows.flat().map(n => n ? el('button', { type: 'button', 'aria-pressed': String(b.on.includes(n)), on: { click: () => act(b.a, n) } }, String(n)) : el('span'))),
   board: b => el('div', { className: 'board', role: 'img', 'aria-label': T.drawn(b.on.join(', ')) }, Array.from({ length: 90 }, (_, i) => el('span', { className: b.on.includes(i + 1) ? 'on' : '' }, String(i + 1)))),
   cards: (b, act) => el('div', { className: 'cards' }, b.cards.map(c => el(b.a ? 'button' : 'span', { className: 'card' + (c.dead ? ' dead' : '') + (c.mine ? ' mine' : ''), type: b.a && 'button', on: b.a && { click: () => act(b.a, c.v) } }, el('i', { 'aria-hidden': 'true' }, c.e), el('span', {}, c.x), c.sub && el('span', { className: 'muted' }, c.sub)))),
+  // Colori: quello da raggiungere e, accanto, quello ottenuto.
+  tints: b => el('ul', { className: 'tints' }, b.list.map(x => el('li', {}, el('div', { className: 'pair' }, tint(x.g, ''), x.c && tint(x.c, '')), x.s && el('p', {}, x.n && el('span', {}, x.n), el('b', {}, x.s))))),
+  // Tessere trasparenti: accanto al bersaglio si sovrappongono tutte, verso destra se ne vede una in meno per volta.
+  mix: b => el('div', {}, el('div', { className: 'mix', role: 'img', 'aria-label': T.layers(b.l.length, b.max) }, tint(b.g, ''), el('span', { className: 'pile' }, b.l.map((c, k) => { const i = tint(c, ''); i.style.width = 100 - (b.l.length - 1 - k) * 50 / b.max + '%'; return i; }))),
+    el('div', { className: 'ends' }, el('span', {}, T.tintGoal), el('span', {}, T.layers(b.l.length, b.max)))),
+  dial(b, act) {
+    const { max, from, hex } = DIALS[b.mode], v = [...from], out = tint('', 'swatch'), names = b.mode === 'rgb' ? T.dialsRgb : T.dials;
+    const bars = max.map(() => el('i', { 'aria-hidden': 'true' })), stops = max.map((m, k) => Array.from({ length: m === 360 ? 13 : 5 }, (_, i) => i * m / (m === 360 ? 12 : 4)));
+    const set = () => { out.style.background = hex(v); bars.forEach((e, k) => { e.style.background = `linear-gradient(to right, ${stops[k].map(x => hex(v.map((y, j) => j === k ? x : y))).join(',')})`; }); };
+    set();
+    return el('div', { className: 'stack dial' }, out, names.map((label, k) => {
+      const r = el('input', { type: 'range', className: 'range', min: 0, max: max[k], on: { input() { v[k] = +r.value; set(); }, change: () => act(b.a, v) } }); r.value = v[k];
+      return el('label', {}, label, bars[k], r);
+    }));
+  },
+  palette: (b, act) => el('div', { className: 'palette', role: 'group', 'aria-label': T.paletteAria, style: `--cols:${COLS}` }, TILES.map((c, k) => {
+    const pins = b.pins?.filter(x => x[1] === k) ?? [], who = pins.map(x => x[0]).join(', ');
+    return el(b.a ? 'button' : 'span', { type: b.a && 'button', className: k === b.goal ? 'goal' : '', style: 'background:' + c, title: who || null, 'aria-label': b.a || who || k === b.goal ? [tileName(k), k === b.goal && T.tintGoal, who].filter(Boolean).join(', ') : null, role: b.a ? null : 'img', 'aria-hidden': b.a || who || k === b.goal ? null : 'true', 'aria-pressed': b.a && String(b.sel === k), on: b.a && { click: () => act(b.a, k) } },
+      pins.length > 0 && el('span', { className: 'dot', chip: pins[0][2] }, pins.length > 1 ? String(pins.length) : pins[0][0][0]));
+  })),
   check: (b, act) => el('label', { className: 'check' }, el('input', { type: 'checkbox', checked: b.on, on: { change: () => act(b.a) } }), b.x),
   forbid: b => el('div', { className: 'forbid' }, el('p', { className: 'big' }, b.x), el('ul', { 'aria-label': T.forbidden }, b.no.map(x => el('li', {}, x)))),
   games(b, act) {

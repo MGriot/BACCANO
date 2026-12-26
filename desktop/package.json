@@ -1,7 +1,7 @@
 {
   "name": "baccano",
   "productName": "Baccano",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Giochi di società: un dispositivo ospita, gli altri entrano dal browser con un QR.",
   "private": true,
   "main": "main.js",

@@ -27,6 +27,8 @@ export const SOURCES = {
   preferiresti: ['', [['en', 'https://en.wikipedia.org/wiki/Would_you_rather']]],
   trecose: ['5 Second Rule', []],
   dizionario: ['Balderdash', [['it', 'https://it.wikipedia.org/wiki/Gioco_del_dizionario'], ['en', 'https://en.wikipedia.org/wiki/Fictionary']]],
+  tinta: ['Hues and Cues', []],
+  filtri: ['Iro Karuta', []],
 };
 
 const TREE = {
@@ -37,6 +39,7 @@ const TREE = {
   js/room.js      giocatori, punti, turni, voto
   js/ui.js        disegna i blocchi descritti dai giochi
   js/kinds.js     famiglia di ogni gioco: colore e filtro
+  js/colour.js    tavolozza, filtri e somiglianza dei giochi di colore
   js/lang/        nomi, regole e testi delle schermate, una lingua per file
   js/content/     domande e parole, una lingua per file
 desktop/      guscio Electron e ponte di rete in Node
@@ -51,6 +54,7 @@ test/         partite simulate e prove di rete`,
   js/room.js      players, points, turns, voting
   js/ui.js        draws the blocks described by the games
   js/kinds.js     each game's family: colour and filter
+  js/colour.js    board, filters and matching for the colour games
   js/lang/        names, rules and screen texts, one file per language
   js/content/     questions and words, one file per language
 desktop/      Electron shell and network relay in Node
@@ -96,12 +100,12 @@ const BLOCKS = [
   ['h, p, big', 'Titolo, testo, testo grande', 'Heading, text, large text'], ['secret', 'Carta segreta, si scopre con un tocco', 'Secret card, revealed by a tap'], ['opts', 'Risposte da scegliere', 'Answers to choose from'],
   ['ctl', 'Comandi del tavolo', 'Table controls'], ['time', 'Conto alla rovescia', 'Countdown'], ['rows', 'Elenco o classifica; con <code>bar</code> mostra le barre', 'List or ranking; <code>bar</code> adds the bars'],
   ['scale, range', 'Scala con segnaposto, cursore', 'Scale with pins, slider'], ['in', 'Uno o più campi di testo', 'One or more text fields'], ['photoin, photo', 'Invio e visione di una foto', 'Sending and showing a photo'],
-  ['ticket, board', 'Cartella e tabellone della tombola', 'Tombola card and board'], ['cards', 'Carte illustrate', 'Picture cards'], ['forbid', 'Parola con le parole vietate', 'Word with its forbidden words'], ['check', 'Casella da spuntare', 'Checkbox'], ['games', 'Elenco dei giochi', 'List of games'],
+  ['ticket, board', 'Cartella e tabellone della tombola', 'Tombola card and board'], ['cards', 'Carte illustrate', 'Picture cards'], ['forbid', 'Parola con le parole vietate', 'Word with its forbidden words'], ['check', 'Casella da spuntare', 'Checkbox'], ['palette, dial', 'Tavolozza da toccare, colore da fare con tre cursori', 'Colour board to tap, colour made with three sliders'], ['tints, mix', 'Colori a confronto, tessere trasparenti sovrapposte', 'Colours side by side, stacked see-through tiles'], ['games', 'Elenco dei giochi', 'List of games'],
 ];
 const TOOLS = [
   ['ids, name(id), color(id), on(id)', 'Chi gioca, nome, colore, se è collegato', 'Who is playing, name, colour, whether they are connected'], ['add(id, n)', 'Dà o toglie punti', 'Adds or removes points'], ['timer(ms, fn), stop(), clock()', 'Avvia, ferma e mostra il tempo', 'Starts, stops and shows the timer'],
   ['all(map)', 'Vero se hanno risposto tutti i collegati', 'True once everyone connected has answered'], ['draw(key, list)', 'Pesca senza ripetere finché il mazzo non finisce', 'Draws without repeats until the deck runs out'], ['shuffle(list), one(list)', 'Mescola, sceglie a caso', 'Shuffles, picks at random'],
-  ['fx(kind), say(text)', 'Suono, voce', 'Sound, voice'], ['table()', 'Classifica della partita', 'Ranking for this game'], ['end()', 'Chiude la partita e mostra chi ha vinto', 'Ends the game and shows the winner'],
+  ['fx(kind), say(text)', 'Suono, voce', 'Sound, voice'], ['saved', 'Varianti scelte dal tavolo, ricordate per la partita dopo', 'Options chosen by the table, remembered for the next game'], ['table()', 'Classifica della partita', 'Ranking for this game'], ['end()', 'Chiude la partita e mostra chi ha vinto', 'Ends the game and shows the winner'],
 ];
 const PROTO = [
   ['o|id', 'ponte → tavolo', 'relay → table', 'Si è collegato un telefono', 'A phone connected'], ['m|id|…', 'ponte → tavolo', 'relay → table', 'Messaggio da un telefono', 'Message from a phone'], ['c|id', 'ponte → tavolo', 'relay → table', 'Un telefono si è scollegato', 'A phone disconnected'],
@@ -116,14 +120,14 @@ export const SECTIONS = [
 <ol><li>Open Baccano on the hosting device.</li><li>The others, on the same Wi-Fi network, scan the QR code.</li><li>Each person types a name and joins.</li><li>At the table, tap a game, read the rules and press <b>Play</b>.</li></ol>${shot('lobby', 'en', 'The table: QR code and players on the left, games on the right')}<p>Two people are enough for the first games, four unlock them all. The limit is 20.</p>`] },
 { id: 'install',
   it: ['Installazione', `<p>I pacchetti si scaricano dall'<a href="https://github.com/MGriot/BACCANO/releases/latest">ultima release</a>. Per crearli da sé ci sono i comandi in <a href="#it-build">Compilare e provare</a>.</p>
-${table(['Sistema', 'File o comando'], [['Windows, con installazione', c('Baccano-Installa-1.3.0.exe')], ['Windows, senza installare', c('Baccano-Portatile-1.3.0.exe')], ['Android 8 o successivo', c('Baccano-1.3.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', vedi sotto']])}
+${table(['Sistema', 'File o comando'], [['Windows, con installazione', c('Baccano-Installa-1.4.0.exe')], ['Windows, senza installare', c('Baccano-Portatile-1.4.0.exe')], ['Android 8 o successivo', c('Baccano-1.4.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', vedi sotto']])}
 <h3>Windows</h3><p>Al primo avvio il firewall chiede il permesso: serve per le <b>reti private</b>, altrimenti i telefoni non entrano. SmartScreen può mostrare un avviso perché l'eseguibile non è firmato. ${c('F11')} attiva lo schermo intero.</p>
 <h3>Android</h3><p>L'APK ha una firma di prova. Va permessa l'installazione da origini sconosciute.</p>
 <h3>Qualsiasi computer con Node</h3>${pre(`cd desktop
 npm install
 npm run serve`)}<p>Poi si apre nel browser l'indirizzo stampato, che contiene la chiave del tavolo. Va tenuto per sé: chi lo apre prende il controllo del tavolo.</p>`],
   en: ['Installation', `<p>Download the packages from the <a href="https://github.com/MGriot/BACCANO/releases/latest">latest release</a>. To build them yourself, see <a href="#en-build">Building and testing</a>.</p>
-${table(['System', 'File or command'], [['Windows, installer', c('Baccano-Installa-1.3.0.exe')], ['Windows, portable', c('Baccano-Portatile-1.3.0.exe')], ['Android 8 or later', c('Baccano-1.3.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', see below']])}
+${table(['System', 'File or command'], [['Windows, installer', c('Baccano-Installa-1.4.0.exe')], ['Windows, portable', c('Baccano-Portatile-1.4.0.exe')], ['Android 8 or later', c('Baccano-1.4.0.apk')], ['Linux, macOS, Raspberry Pi', c('npm run serve') + ', see below']])}
 <h3>Windows</h3><p>On first launch the firewall asks for permission: allow it on <b>private networks</b>, or phones won't be able to join. SmartScreen may show a warning because the executable isn't signed. ${c('F11')} toggles full screen.</p>
 <h3>Android</h3><p>The APK has a debug signature. You need to allow installation from unknown sources.</p>
 <h3>Any computer with Node</h3>${pre(`cd desktop
@@ -143,21 +147,23 @@ npm run serve`)}<p>Then open the printed address in a browser. It contains the t
 { id: 'play',
   it: ['Giocare', `<h3>Scegliere il gioco</h3><p>Il tavolo può sempre scegliere. Lo può fare anche un telefono: quello di chi ospita, se gioca, altrimenti quello del primo giocatore collegato. I colori dividono i giochi in quattro famiglie, che fanno anche da filtro.</p>
 <ul><li><b>Voto veloce</b>: propone quattro giochi adatti al numero di persone, prima quelli non fatti da poco. Un voto a testa, 20 secondi al massimo. A pari voti decide la sorte e il gioco parte da solo.</li><li><b>Gioco a caso</b>: sceglie e parte.</li></ul>
+<h3>Col tempo o senza, insieme o in parallelo</h3><p>I due giochi di colore, <b>Che tinta è?</b> e <b>Filtri colorati</b>, si aprono con una scelta: con o senza tempo, e tutti insieme (un colore alla volta) o in parallelo (ognuno la sua partita, col suo ritmo). In "Che tinta è?" si sceglie anche la sfida: con l'indizio o a memoria. Le scelte restano per la partita dopo, finché il tavolo è aperto.</p><div class="phones">${shot('phone-shade', 'it', 'Il proprio colore e la tavolozza')}${shot('phone-mix', 'it', 'Tessere trasparenti sovrapposte accanto al colore da raggiungere')}</div>
 <h3>Il telefono di ogni giocatore</h3><p>La testata ha il colore del giocatore. Le informazioni segrete si scoprono con un tocco e si nascondono con un altro.</p><div class="phones">${shot('phone-join', 'it', 'Ingresso con nome e lingua')}${shot('phone-secret', 'it', 'Carta segreta coperta')}${shot('phone-quiz', 'it', 'Domanda del quiz')}${shot('phone-tombola', 'it', 'Cartelle della tombola')}</div>
 <h3>Chi ospita e gioca</h3><p><b>Gioco anch'io da qui</b> aggiunge in basso due schermate: il tavolo, che vedono tutti, e la propria, che è segreta.</p>
 <h3>Durante la partita</h3><p>In alto ci sono <b>Regole</b>, <b>Invita</b>, le impostazioni e <b>Chiudi</b>. Chi arriva a partita iniziata entra nella successiva. Chi perde il collegamento si ricollega da solo e ritrova i suoi punti.</p>${shot('quiz', 'it', 'Una domanda del quiz sul tavolo')}
 <h3>Punti</h3><p>Tutti i giochi alimentano una sola classifica. Se il tavolo si riavvia, i punti restano per tre ore. Per far uscire qualcuno, tocca il suo nome nella schermata iniziale.</p>${shot('ranking', 'it', 'La classifica a fine partita')}`],
   en: ['Playing', `<h3>Choosing a game</h3><p>The table can always choose. So can one phone: the host's, if they are playing, otherwise that of the first connected player. Colours split the games into four families, which also work as filters.</p>
 <ul><li><b>Quick vote</b>: offers four games that suit the number of people, favouring those not played recently. One vote each, 20 seconds at most. Ties are settled by chance and the game starts by itself.</li><li><b>Random game</b>: picks one and starts.</li></ul>
+<h3>Timer or not, together or in parallel</h3><p>The two colour games, <b>Which Shade Is It?</b> and <b>Colour Filters</b>, open with a choice: with or without a timer, and all together (one colour at a time) or in parallel (everyone plays their own match at their own pace). "Which Shade Is It?" also lets you pick the challenge: from a clue or from memory. Choices are remembered for the next game, as long as the table stays open.</p><div class="phones">${shot('phone-shade', 'en', 'Your own colour and the colour board')}${shot('phone-mix', 'en', 'See-through tiles stacked next to the target colour')}</div>
 <h3>Each player's phone</h3><p>The header has the player's colour. A tap reveals secret information and another tap hides it.</p><div class="phones">${shot('phone-join', 'en', 'Joining with a name and language')}${shot('phone-secret', 'en', 'A covered secret card')}${shot('phone-quiz', 'en', 'A quiz question')}${shot('phone-tombola', 'en', 'Tombola cards')}</div>
 <h3>Hosting and playing</h3><p><b>I'm playing from here too</b> adds two screens at the bottom: the table, which everyone sees, and your own, which is secret.</p>
 <h3>During a game</h3><p>At the top you'll find <b>Rules</b>, <b>Invite</b>, the settings and <b>Close</b>. Anyone who arrives after the start joins the next game. Anyone who loses the connection reconnects automatically and keeps their points.</p>${shot('quiz', 'en', 'A quiz question on the table')}
 <h3>Points</h3><p>All games feed a single ranking. If the table restarts, points are kept for three hours. To remove someone, tap their name on the home screen.</p>${shot('ranking', 'en', 'The ranking at the end of a game')}`] },
 { id: 'settings',
   it: ['Lingua e impostazioni', `<h3>Cambiare lingua</h3><p>L'app parla italiano, inglese, spagnolo, francese e tedesco.</p><ul><li><b>Sul tavolo</b>: il pulsante con il globo, in alto. Domande, parole e voce seguono questa lingua. A partita in corso non si cambia.</li><li><b>Sul telefono</b>: nella schermata d'ingresso, poi dal globo in alto in qualsiasi momento. Vale solo per quel telefono.</li></ul><p>La prima volta vale la lingua preferita del sistema, poi l'app ricorda la scelta.</p>${shot('settings', 'it', 'La finestra delle impostazioni')}
-${table(['Impostazione', 'Che cosa fa'], [['Suoni', 'Effetti sonori del tavolo. Attivi all\'inizio.'], ['Voce', 'Legge i numeri della tombola e gli ordini di Simon. Attiva all\'inizio.'], ['Missioni segrete', 'Dà una missione a testa, da compiere mentre si gioca ad altro. Vale 2 punti.'], ['Domande pepate', 'Aggiunge contenuti per soli adulti. Spente all\'inizio.'], ['Azzera i punti', 'Riporta tutti a zero, subito e senza conferma.']])}`],
+${table(['Impostazione', 'Che cosa fa'], [['Suoni', 'Effetti sonori del tavolo. Attivi all\'inizio.'], ['Voce', 'Legge i numeri della tombola e gli ordini di Simon. Attiva all\'inizio.'], ['Missioni segrete', 'Dà una missione a testa, da compiere mentre si gioca ad altro. Vale 2 punti.'], ['Domande pepate', 'Aggiunge contenuti per soli adulti. Spente all\'inizio.'], ['Cursori in rosso, verde e blu', 'In "Che tinta è?" a memoria i cursori diventano RGB. Spento all\'inizio, si cambia anche prima di ogni partita.'], ['Azzera i punti', 'Riporta tutti a zero, subito e senza conferma.']])}`],
   en: ['Language and settings', `<h3>Changing language</h3><p>The app speaks Italian, English, Spanish, French and German.</p><ul><li><b>On the table</b>: the globe button at the top. Questions, words and voice follow this language. It can't be changed during a game.</li><li><b>On a phone</b>: on the joining screen, then from the globe at the top at any time. It affects that phone only.</li></ul><p>The first time, the system's preferred language is used; after that the app remembers your choice.</p>${shot('settings', 'en', 'The settings window')}
-${table(['Setting', 'What it does'], [['Sounds', 'The table\'s sound effects. On by default.'], ['Voice', 'Reads tombola numbers and Simon\'s orders. On by default.'], ['Secret missions', 'Gives each player a mission to pull off while playing other games. Worth 2 points.'], ['Spicy questions', 'Adds adults-only content. Off by default.'], ['Reset scores', 'Sets everyone back to zero, immediately and without confirmation.']])}`] },
+${table(['Setting', 'What it does'], [['Sounds', 'The table\'s sound effects. On by default.'], ['Voice', 'Reads tombola numbers and Simon\'s orders. On by default.'], ['Secret missions', 'Gives each player a mission to pull off while playing other games. Worth 2 points.'], ['Spicy questions', 'Adds adults-only content. Off by default.'], ['Red, green and blue sliders', 'Switches the sliders of "Which Shade Is It?" from memory to RGB. Off by default; you can also change it before each match.'], ['Reset scores', 'Sets everyone back to zero, immediately and without confirmation.']])}`] },
 { id: 'games', it: ['Giochi e regole', ''], en: ['Games and rules', ''] },
 { id: 'privacy',
   it: ['Dati e sicurezza', `<ul><li>Il gioco resta nella rete locale: l'app non manda nulla su internet e non raccoglie statistiche.</li><li>Nomi e punti restano nel dispositivo che ospita. Ogni telefono ricorda nome, lingua e un codice casuale che serve a ritrovare il proprio posto.</li><li>Le foto di "Indovina la foto" vengono ridotte sul telefono, passano al tavolo e spariscono a fine partita.</li><li>Il tavolo è protetto da una chiave casuale, nuova a ogni avvio.</li><li>Il traffico è HTTP, non cifrato: chi controlla la rete potrebbe leggerlo. Meglio una rete di cui ci si fida.</li><li>Chi è sulla stessa rete e conosce l'indirizzo può entrare come giocatore.</li></ul>

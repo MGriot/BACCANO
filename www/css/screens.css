@@ -72,6 +72,8 @@ body:not(.ready) > * { visibility: hidden; }
 .stage-view .opt.hit { background: var(--action-primary); color: var(--text-on-action); border-color: var(--action-primary); }
 .stage-view .cards { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
 .stage-view .board { font-size: var(--text-h4); }
+.stage-view .palette > * { aspect-ratio: 15 / 8; } .stage-view .palette .dot { width: auto; height: 82%; }
+.stage-view .tints { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
 .stage-view .win { padding: var(--space-8); }
 .stage-view .bars li { min-height: 68px; }
 /* Tombola: il numero uscito accanto al tabellone, grande come si può */

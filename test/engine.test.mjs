@@ -10,7 +10,7 @@ test('con soli valori malevoli non si rompe niente', () => {
   for (const g of catalog) {
     const w = world(5, 7); w.room.hostAction('start', g.id);
     for (let k = 0; k < 400 && w.host.phase === 'game'; k++) {
-      for (const a of ['v', 'r', 'j', 'k', 'm', 'b', 's', 'w', 'c', 'x', 'y', 'f', 'p', 't', 'd', 'go', 'ok', 'foto', 'claim', 'auto', 'ctl:quit', 'ctl:kick', 'mission']) if (a.startsWith('ctl') || a === 'x') w.act(3, a, pick(w.rand, bad)); else w.act(1 + k % 5, a, pick(w.rand, bad));
+      for (const a of ['v', 'r', 'j', 'k', 'm', 'b', 's', 'w', 'c', 'x', 'y', 'f', 'p', 't', 'd', 'go', 'ok', 'foto', 'claim', 'auto', 'seen', 'u', 'ctl:quit', 'ctl:kick', 'mission']) if (a.startsWith('ctl') || a === 'x') w.act(3, a, pick(w.rand, bad)); else w.act(1 + k % 5, a, pick(w.rand, bad));
       check(w.host.b); w.phones.forEach(v => check(v.b));
       if (k % 5 === 0) w.fire(); if (k % 7 === 0) w.room.hostAction('next');
     }

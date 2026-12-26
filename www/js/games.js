@@ -4,6 +4,7 @@
 // Un testo composto durante la partita va tenuto come funzione, così ogni telefono lo legge nella sua lingua.
 import { T } from './i18n.js';
 import { C } from './content.js';
+import { DIALS, FILTERS, LAYERS, TILES, hsl, near, stack, steps, worth } from './colour.js';
 
 const h = x => ({ t: 'h', x }), p = (x, m) => ({ t: 'p', x, m }), big = (x, sub) => ({ t: 'big', x, sub });
 const secret = (x, sub) => ({ t: 'secret', x, sub });
@@ -75,6 +76,136 @@ function sondaggio(g, { rounds, ask, after }) {
 const giudizio = (g, who, votes, i) => i === who ? [h(T.judging), p(T.judgingSub, 1)]
   : [h(T.judgeQ(g.name(who))), opts('j', [['si', T.pass], ['no', T.fail]], { sel: votes.get(i), two: 1 })];
 const passa = votes => { const v = [...votes.values()]; return v.filter(x => x === 'si').length * 2 >= v.length; };
+
+// Prima di cominciare il tavolo sceglie le varianti: col tempo o senza, tutti insieme o in parallelo.
+// Le scelte restano per la partita dopo. "sfida" è la variante propria del gioco: [testo, spiegazione].
+function preparo(g, sfida, play) {
+  const set = g.saved; set.time ??= true; set.par ??= false; set.alt ??= false;
+  let game = null;
+  const how = () => [sfida && p(sfida[1](set.alt)), p(T.setParHow(set.par))];
+  return {
+    host: () => game ? game.host() : [h(T.setHow), ...how(), ctl(['next', T.begin], ...(sfida ? [['alt', sfida[0](set.alt), 'secondary']] : []), ['time', T.setTime(set.time), 'secondary'], ['par', T.setPar(set.par), 'secondary'], ...(sfida && set.alt ? [['opt', T.setRgb(g.opt.rgb), 'secondary', 'rgb']] : []))],
+    phone: i => game ? game.phone(i) : [h(T.setHow), ...how(), p(T.setTime(set.time))],
+    on(i, a, v) {
+      if (game) return game.on(i, a, v);
+      if (i !== null) return;
+      if (a === 'time' || a === 'par' || (a === 'alt' && sfida)) set[a] = !set[a]; else if (a === 'next') game = play(set);
+    },
+    check: () => game?.check(),
+  };
+}
+
+// Cinque colori uguali per tutti, da rifare ognuno sul suo telefono. Insieme: uno alla volta. In parallelo: ognuno va avanti da solo.
+// make(k) dà il colore da raggiungere, draft(prova, azione, valore) aggiorna la prova, colour(prova) dice che colore è, panel(...) la disegna.
+function serie(g, { time, par }, { look = 0, each, make, draft, colour, panel }) {
+  const R = 5, goals = Array.from({ length: R }, (_, k) => make(k)), done = goals.map(() => new Map()), me = new Map();
+  let n = 0, phase, hidden;
+  const at = i => par ? done.filter(m => m.has(i)).length : n, last = () => done[par ? R - 1 : n];
+  const fresh = i => me.set(i, { seen: !look, v: null });
+  const open = () => {
+    phase = 'play'; hidden = !look; g.ids.forEach(fresh); g.stop();
+    if (time) par ? g.timer(R * (each + look), show) : g.timer(look || each, look ? hide : show);
+  };
+  const hide = () => { hidden = true; me.forEach(x => { x.seen = true; }); g.timer(each, show); };
+  const send = i => {
+    const k = at(i), c = colour(me.get(i).v), s = near(goals[k], c);
+    done[k].set(i, { c, s }); g.add(i, worth(s));
+    if (par) { fresh(i); g.toast(i, () => T.nearBy(s, worth(s))); }
+  };
+  // Allo scadere vale quello che si è fatto fin lì.
+  const show = () => { g.ids.forEach(i => me.get(i).v && !last().has(i) && send(i)); phase = 'show'; g.stop(); g.fx('ok'); };
+  const tint = (k, i, name) => { const r = done[k].get(i); return { g: goals[k], c: r.c, s: r.s + '%', n: name }; };
+  const mine = i => ({ t: 'tints', list: done.flatMap((m, k) => (par || k === n) && m.has(i) ? [{ ...tint(k, i), s: par ? done[k].get(i).s + '%' : '' }] : []) });
+  const best = m => [...m].sort((a, b) => b[1].s - a[1].s).map(([i]) => i);
+  open();
+  return {
+    host: () => phase === 'show' ? [par ? h(T.tintBest) : p(T.roundOf(n + 1, R), 1),
+      { t: 'tints', list: par ? done.flatMap((m, k) => best(m).slice(0, 1).map(i => tint(k, i, g.name(i)))) : best(done[n]).map(i => tint(n, i, g.name(i))) },
+      g.table(), next(par || n === R - 1 ? T.standings : T.next)]
+      : par ? [big(T.ownPace), g.clock(), { t: 'rows', bar: 1, rows: g.ids.map(i => [g.name(i), '', at(i), g.color(i)]) }, next(T.enough)]
+      // Il colore da ricordare si vede solo sui telefoni, altrimenti basterebbe guardare il tavolo.
+      : [p(T.roundOf(n + 1, R), 1), look ? big(T.eyesDown) : { t: 'tints', list: [{ g: goals[n] }] }, g.clock(), p(T.answers(done[n].size, g.live()), 1), next(T.reveal)],
+    phone: i => {
+      if (phase === 'show' || last().has(i)) return [mine(i).list.length ? mine(i) : p(T.noAnswer), !par && done[n].has(i) && p(T.nearBy(done[n].get(i).s, worth(done[n].get(i).s))), phase === 'show' ? par && g.table() : p(T.waitOthers)];
+      const k = at(i), x = me.get(i);
+      if (!x.seen) return [p(T.roundOf(k + 1, R), 1), g.clock(), h(T.memLook), { t: 'tints', list: [{ g: goals[k] }] }, opts('seen', [[k, T.memHide]], { hot: 1 })];
+      return [p(T.roundOf(k + 1, R), 1), g.clock(), ...panel(x.v, goals[k], k), opts('ok', [[k, T.send]], { hot: 1, off: !x.v })];
+    },
+    on(i, a, v) {
+      if (i === null) return phase === 'play' ? show() : par || n === R - 1 ? g.end() : (n++, open());
+      if (phase !== 'play' || last().has(i)) return;
+      const x = me.get(i);
+      if (a === 'seen' && v === at(i)) x.seen = true;
+      else if (a === 'ok' && x.v && v === at(i)) send(i);
+      else if (x.seen) x.v = draft(x.v, a, v);
+    },
+    check: () => {
+      if (phase !== 'play') return;
+      if (g.all(last())) show();
+      else if (time && !par && !hidden && g.ids.some(g.on) && g.ids.every(i => me.get(i).seen || !g.on(i))) hide();
+    },
+  };
+}
+
+// Un indizio porta a una casella della tavolozza. Insieme: un indizio alla volta. In parallelo: scrivono tutti, poi ognuno indovina quelli degli altri.
+function indizi(g, { time, par }) {
+  const PT = [3, 2, 1, 1], MANY = 5, t = turns(g); let batch, todo, pick, phase, k;
+  const cur = i => todo.get(i).find(r => !r.ans.has(i)), count = i => todo.get(i).filter(r => r.ans.has(i)).length;
+  const open = () => {
+    const who = !par ? [t.next()].filter(Boolean) : batch ? [] : g.shuffle(g.ids.filter(g.on));
+    if (!who.length) return g.end();
+    batch = who.map(i => ({ who: i, goal: Math.floor(g.rand() * TILES.length), clue: '', ans: new Map() }));
+    phase = 'clue'; time ? g.timer(90000, guess) : g.stop();
+  };
+  const guess = () => {
+    batch = batch.filter(r => r.clue); if (!batch.length) return open();
+    // A ognuno gli indizi di chi lo segue nel giro: così tutti ne ricevono lo stesso numero.
+    todo = new Map(g.ids.map(i => { const at = batch.findIndex(r => r.who === i); return [i, batch.map((_, j) => batch[(at + 1 + j) % batch.length]).filter(r => r.who !== i).slice(0, MANY)]; }));
+    pick = new Map(); phase = 'guess'; const most = Math.max(...[...todo.values()].map(l => l.length));
+    time ? g.timer(45000 * Math.max(1, par ? most * .7 : 1), close) : g.stop();
+  };
+  const send = i => { cur(i).ans.set(i, pick.get(i)); pick.delete(i); };
+  const close = () => { [...pick.keys()].forEach(i => cur(i) && send(i)); k = 0; show(); };
+  const show = () => {
+    phase = 'show'; g.stop(); const r = batch[k]; let good = 0;
+    r.ans.forEach((v, i) => { const d = steps(v, r.goal); g.add(i, PT[d] ?? 0); if (d < 2) good++; });
+    g.add(r.who, Math.min(3, good)); g.fx(good ? 'ok' : 'no');
+  };
+  open();
+  const quote = r => big(`"${r.clue}"`), palette = more => ({ t: 'palette', ...more });
+  const shown = () => { const r = batch[k]; return palette({ goal: r.goal, pins: [...r.ans].map(([i, v]) => [g.name(i), v, g.color(i)]) }); };
+  return {
+    host: () => phase === 'clue' ? [big(par ? T.allWrite : T.clueBy(g.name(batch[0].who))), g.clock(), palette(), par && p(T.answers(batch.filter(r => r.clue).length, batch.length), 1), par ? next(T.enough) : ctl(['next', T.skipTurn, 'secondary'])]
+      : phase === 'guess' ? (par ? [big(T.allGuess), g.clock(), { t: 'rows', bar: 1, rows: g.ids.map(i => [g.name(i), '', count(i), g.color(i)]) }, next(T.reveal)]
+        : [quote(batch[0]), g.clock(), palette(), p(T.answers(batch[0].ans.size, g.live([batch[0].who])), 1), next(T.reveal)])
+      : [p(T.clueBy(g.name(batch[k].who)), 1), quote(batch[k]), shown(), g.table(), next(k < batch.length - 1 || (!par && t.left) ? T.next : T.standings)],
+    phone: i => {
+      if (phase === 'clue') {
+        const r = batch.find(x => x.who === i);
+        return !r ? [h(T.clueBy(g.name(batch[0].who))), p(T.tintWait)] : r.clue ? [big(T.clueSent), p(T.waitOthers)]
+          : [h(T.tintYours), g.clock(), { t: 'tints', list: [{ g: TILES[r.goal] }] }, p(T.tintRule), { t: 'in', a: 'c', n: 1, max: 40, ph: T.yourClue, go: T.send }, palette({ goal: r.goal })];
+      }
+      if (phase === 'guess') {
+        const r = cur(i), n = count(i);
+        if (!r) return !par && batch[0].who === i ? [quote(batch[0]), p(T.pokerFace), palette({ goal: batch[0].goal })] : [big(T.answerSent), p(T.waitOthers)];
+        return [par && p(T.roundOf(n + 1, todo.get(i).length), 1), quote(r), g.clock(), palette({ a: 'v', sel: pick.get(i), k: n }), opts('ok', [[n, T.send]], { hot: 1, off: !pick.has(i) })];
+      }
+      const r = batch[k], v = r.ans.get(i);
+      return [quote(r), shown(), r.who !== i && p(v === undefined ? T.noAnswer : T.points(PT[steps(v, r.goal)] ?? 0))];
+    },
+    on(i, a, v) {
+      if (i === null) return phase === 'clue' ? guess() : phase === 'guess' ? close() : ++k < batch.length ? show() : open();
+      if (a === 'c' && phase === 'clue' && text(v?.[0], 40)) { const r = batch.find(x => x.who === i); if (r && !r.clue) r.clue = text(v[0], 40); }
+      if (phase !== 'guess' || !cur(i)) return;
+      if (a === 'v' && Number.isInteger(v) && TILES[v]) pick.set(i, v);
+      if (a === 'ok' && pick.has(i) && v === count(i)) send(i);
+    },
+    check: () => {
+      if (phase === 'clue' && batch.some(r => r.clue) && batch.every(r => r.clue || !g.on(r.who))) guess();
+      else if (phase === 'guess' && batch.some(r => r.ans.size) && g.ids.every(i => !g.on(i) || !cur(i))) close();
+    },
+  };
+}
 
 const GAMES = [
 {
@@ -660,6 +791,32 @@ const GAMES = [
       check: () => { if (phase === 'write' && g.all(fakes)) vote(); else if (phase === 'vote' && g.all(votes)) show(); },
     };
   },
+},
+{
+  id: 'tinta', min: 2,
+  start: g => preparo(g, [T.setAlt, T.setAltHow], set => {
+    if (!set.alt) return indizi(g, set);
+    const mode = g.opt.rgb ? 'rgb' : 'hsl', dial = DIALS[mode]; // chi cambia impostazione a partita iniziata la trova alla prossima
+    return serie(g, set, {
+      look: 5000, each: 40000, make: () => hsl([360, 60, 45].map((x, k) => [0, 35, 30][k] + Math.floor(g.rand() * x))), colour: dial.hex,
+      draft: (x, a, v) => a === 'd' && Array.isArray(v) ? dial.max.map((m, k) => clamp(v[k], 0, m)) : x,
+      panel: (x, goal, k) => [h(T.memBuild), { t: 'dial', a: 'd', k, mode }],
+    });
+  }),
+},
+{
+  id: 'filtri', min: 2,
+  // Il colore nasce sovrapponendo le stesse tessere che hanno i giocatori: si può sempre rifare esatto.
+  start: g => preparo(g, null, set => serie(g, set, {
+    each: 60000, make: k => stack(Array.from({ length: [2, 3, 3, 4, 5][k] }, () => Math.floor(g.rand() * FILTERS.length))), colour: stack,
+    draft: (x, a, v) => {
+      if (a === 't' && Number.isInteger(v) && FILTERS[v] && (x?.length ?? 0) < LAYERS) return [...x ?? [], v];
+      if (a === 'u' && x) return v === 'all' || x.length < 2 ? null : x.slice(0, -1);
+      return x;
+    },
+    panel: (x, goal) => [{ t: 'mix', g: goal, l: (x ?? []).map(k => FILTERS[k]), max: LAYERS },
+      opts('t', FILTERS.map((c, k) => [k, T.filters[k], { tint: c }]), { two: 1, off: x?.length === LAYERS }), opts('u', [['one', T.layerOff], ['all', T.layersOff]], { two: 1, off: !x })],
+  })),
 },
 ];
 

@@ -2,7 +2,7 @@
 
 **English** · [Italiano](README.it.md)
 
-Twenty party games plus secret missions, in Italian, English, Spanish, French and German. **Only one device runs the app**: everyone else scans a QR code and plays in their browser. Nothing to install, no accounts, no internet server.
+Twenty-two party games plus secret missions, in Italian, English, Spanish, French and German. **Only one device runs the app**: everyone else scans a QR code and plays in their browser. Nothing to install, no accounts, no internet server.
 
 ![The table: QR code and players on the left, games on the right](docs/img/lobby-en.png)
 
@@ -80,6 +80,8 @@ Full rules are in the app and in the documentation. Scoring is adapted, because 
 | Would You Rather | Getting to know you | 3+ |  | [en](https://en.wikipedia.org/wiki/Would_you_rather) |
 | Name Three Things | Quick wits | 3+ | 5 Second Rule | original rules |
 | The Dictionary Game | Guessing | 3+ | Balderdash | [it](https://it.wikipedia.org/wiki/Gioco_del_dizionario), [en](https://en.wikipedia.org/wiki/Fictionary) |
+| Which Shade Is It? | Guessing | 2+ | Hues and Cues | original rules |
+| Colour Filters | Quick wits | 2+ | Iro Karuta | original rules |
 <!-- /games -->
 
 Commercial names are trademarks of their owners. They are listed for reference only and don't appear in the app.

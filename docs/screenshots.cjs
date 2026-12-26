@@ -29,6 +29,9 @@ async function series(lang) {
     const play = n => host.run(`document.querySelectorAll('.game')[${n}].click(); document.querySelector('#dlg .foot').click();`), quit = () => host.run(`document.getElementById('quit').click();`);
     await play(0); await phone.shot('phone-secret'); await quit();
     await play(1); await host.run(`for (let i = 0; i < 9; i++) document.querySelector('.ctl .btn').click();`); await host.shot('tombola'); await phone.shot('phone-tombola'); await quit();
+    const set = k => host.run(`document.querySelectorAll('#stage .ctl .btn')[${k}].click();`);
+    await play(20); await set(3); await set(0); await phone.shot('phone-shade'); await quit();
+    await play(21); await set(0); await sleep(300); await phone.run(`for (const k of [1, 2]) { document.querySelector('#view .opts').children[k].click(); await new Promise(r => setTimeout(r, 200)); }`); await phone.shot('phone-mix'); await quit();
     await play(2); await phone.shot('phone-quiz'); await host.shot('quiz');
     for (let i = 0; i < 40 && !await host.run(`return !!document.querySelector('.win');`); i++) { await sleep(i % 2 ? 100 : 2300); await host.run(`document.querySelector('.ctl .btn').click();`); if (i > 24) await host.run(`document.querySelector('.ctl .btn').click();`); }
     await host.shot('ranking');

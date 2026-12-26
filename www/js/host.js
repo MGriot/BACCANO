@@ -100,7 +100,7 @@ function settings() {
   const pf = (k, label) => turn(label, pref[k], e => { pref[k] = e.target.checked; save('baccano-pref', pref); }), opt = (k, label) => turn(label, room.opt[k], () => room.setOpt(k), k), playing = room.phase === 'game';
   dialog(el('h2', {}, T.settings), el('h3', {}, T.language),
     !playing && langPick(l => { language(l); settings(); document.querySelector('#dlg .langs [aria-pressed="true"]')?.focus(); }), el('p', { className: 'muted small' }, playing ? T.langLater : T.langNote),
-    el('div', { className: 'switches' }, pf('sound', T.optSound), pf('voice', T.optVoice), opt('missions', T.optMissions), opt('spicy', T.optSpicy)),
+    el('div', { className: 'switches' }, pf('sound', T.optSound), pf('voice', T.optVoice), opt('missions', T.optMissions), opt('spicy', T.optSpicy), opt('rgb', T.optRgb)),
     el('button', { className: 'btn danger sm', type: 'button', on: { click: () => { room.hostAction('zero'); $('dlg').close(); toast(T.zeroed); } } }, T.zero));
 }
 $('settings-btn').onclick = $('table-settings').onclick = settings; $('table-settings').append(icon('sliders'));
