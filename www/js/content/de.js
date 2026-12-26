@@ -118,6 +118,37 @@ Karaoke|singen|Mikrofon|Lieder|Bar
 Koffer|Reise|Kleidung|packen|Rollen
 Streik|Bahn|Arbeit|Gewerkschaft|Protest
 `);
+// Schwere Fragen für das Ende des Quiz.
+export const DIFFICILI = P(`
+Welcher Buchstabe ist das chemische Symbol für Wolfram?|W|T|U|Y
+Wie viele Tasten hat ein modernes Klavier?|88|76|92|100
+Wie heißt die Hauptstadt von Neuseeland?|Wellington|Auckland|Christchurch|Hamilton
+Wie heißt die Hauptstadt der Türkei?|Ankara|Istanbul|Izmir|Antalya
+Wer schrieb "Hundert Jahre Einsamkeit"?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Pablo Neruda
+Welcher Planet dreht sich fast auf der Seite liegend?|Uranus|Neptun|Saturn|Mars
+In welchem Jahr sank die Titanic?|1912|1905|1918|1923
+Wie groß ist die Summe der Innenwinkel eines Fünfecks?|540°|360°|480°|720°
+Welche ist die kleinste Primzahl?|2|1|3|0
+Welche Ordnungszahl hat Kohlenstoff?|6|12|8|4
+Welche Meerenge trennt Asien von Nordamerika?|Beringstraße|Magellanstraße|Straße von Gibraltar|Straße von Hormus
+Wer komponierte "Die vier Jahreszeiten"?|Vivaldi|Mozart|Bach|Händel
+In welchem Jahr ging das Weströmische Reich unter?|476|410|395|1453
+Wo sitzt der kleinste Knochen des menschlichen Körpers?|Ohr|Nase|Hand|Fuß
+Wie heißt die Währung Polens?|Złoty|Krone|Forint|Leu
+Wie heißt die Hauptstadt von Kasachstan?|Astana|Almaty|Taschkent|Bischkek
+Wie viele Minuten braucht das Sonnenlicht ungefähr bis zur Erde?|8|1|24|60
+Wer malte "Guernica"?|Picasso|Dalí|Miró|Goya
+Welcher See ist der tiefste der Welt?|Baikalsee|Tanganjikasee|Viktoriasee|Oberer See
+Wie viele Sinfonien vollendete Beethoven?|9|5|7|12
+Welcher Planet im Sonnensystem ist der heißeste?|Venus|Merkur|Mars|Jupiter
+In welchem Land liegt Angkor Wat?|Kambodscha|Thailand|Vietnam|Indonesien
+Wer entdeckte das Penizillin?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch
+Was ist die Quadratwurzel aus 169?|13|12|14|17
+Wer malte "Sternennacht"?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+Welches Meer hat keine Küste?|Sargassosee|Korallenmeer|Kaspisches Meer|Rotes Meer
+Wie viele Monde hat der Mars?|2|0|1|4
+Wie heißt die Hauptstadt von Marokko?|Rabat|Casablanca|Marrakesch|Fès
+`);
 export const QUIZ = P(`
 Welcher ist der größte Planet im Sonnensystem?|Jupiter|Saturn|Neptun|Erde
 In welcher Stadt steht das Brandenburger Tor?|Berlin|Hamburg|München|Dresden

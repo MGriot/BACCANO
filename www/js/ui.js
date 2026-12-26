@@ -90,7 +90,7 @@ const LETTERS = 'ABCDEFGH', E = {
   board: b => el('div', { className: 'board', role: 'img', 'aria-label': T.drawn(b.on.join(', ')) }, Array.from({ length: 90 }, (_, i) => el('span', { className: b.on.includes(i + 1) ? 'on' : '' }, String(i + 1)))),
   cards: (b, act) => el('div', { className: 'cards' }, b.cards.map(c => el(b.a ? 'button' : 'span', { className: 'card' + (c.dead ? ' dead' : '') + (c.mine ? ' mine' : ''), type: b.a && 'button', on: b.a && { click: () => act(b.a, c.v) } }, el('i', { 'aria-hidden': 'true' }, c.e), el('span', {}, c.x), c.sub && el('span', { className: 'muted' }, c.sub)))),
   // Colori: quello da raggiungere e, accanto, quello ottenuto.
-  tints: b => el('ul', { className: 'tints' }, b.list.map(x => el('li', {}, el('div', { className: 'pair' }, tint(x.g, ''), x.c && tint(x.c, '')), x.s && el('p', {}, x.n && el('span', {}, x.n), el('b', {}, x.s))))),
+  tints: b => el('ul', { className: 'tints' }, b.list.map(x => el('li', {}, el('div', { className: 'pair' }, tint(x.g, ''), x.c && tint(x.c, '')), (x.s || x.n) && el('p', {}, x.n && el('span', {}, x.n), x.s && el('b', {}, x.s))))),
   // Tessere trasparenti: accanto al bersaglio si sovrappongono tutte, verso destra se ne vede una in meno per volta.
   mix: b => el('div', {}, el('div', { className: 'mix', role: 'img', 'aria-label': T.layers(b.l.length, b.max) }, tint(b.g, ''), el('span', { className: 'pile' }, b.l.map((c, k) => { const i = tint(c, ''); i.style.width = 100 - (b.l.length - 1 - k) * 50 / b.max + '%'; return i; }))),
     el('div', { className: 'ends' }, el('span', {}, T.tintGoal), el('span', {}, T.layers(b.l.length, b.max)))),

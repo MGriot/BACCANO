@@ -23,6 +23,9 @@ function turns(g, each = 1) {
   return { next: () => { while (q.length) { const i = q.shift(); if (g.on(i)) return i; } return null; }, get left() { return q.length; } };
 }
 
+// Quanti turni a testa: due se si è in pochi, uno in più nelle partite lunghe.
+const giri = g => (g.ids.length > 6 ? 1 : 2) + g.many(0, 1);
+
 // Due squadre che si alternano. Ogni componente parla a rotazione.
 function squadre(g) {
   const mix = g.shuffle(g.ids), t = [[], []], pts = [0, 0], at = [0, 0];
@@ -95,16 +98,23 @@ function preparo(g, sfida, play) {
   };
 }
 
-// Cinque colori uguali per tutti, da rifare ognuno sul suo telefono. Insieme: uno alla volta. In parallelo: ognuno va avanti da solo.
-// make(k) dà il colore da raggiungere, draft(prova, azione, valore) aggiorna la prova, colour(prova) dice che colore è, panel(...) la disegna.
+// Gli stessi colori per tutti, da rifare ognuno sul suo telefono. Insieme: uno alla volta. In parallelo: ognuno va avanti da solo.
+// make(k, R) dà il colore da raggiungere al giro k di R, draft(prova, azione, valore) aggiorna la prova, colour(prova) dice che colore è, panel(...) la disegna.
 function serie(g, { time, par }, { look = 0, each, make, draft, colour, panel }) {
-  const R = 5, goals = Array.from({ length: R }, (_, k) => make(k)), done = goals.map(() => new Map()), me = new Map();
+  const R = g.many(8, 12), goals = Array.from({ length: R }, (_, k) => make(k, R)), done = goals.map(() => new Map()), me = new Map();
   let n = 0, phase, hidden;
+  // A memoria, nella seconda metà si vedono due o tre colori insieme: quale rifare si scopre dopo.
+  const crowd = goals.map((c, k) => {
+    const l = [c], many = !look || k < R / 2 ? 1 : k < R * .75 ? 2 : 3;
+    while (l.length < many) { const x = make(k, R); if (l.every(y => near(x, y) < 82)) l.push(x); }
+    return g.shuffle(l);
+  });
+  const which = k => crowd[k].length > 1 ? crowd[k].indexOf(goals[k]) + 1 : 0;
   const at = i => par ? done.filter(m => m.has(i)).length : n, last = () => done[par ? R - 1 : n];
   const fresh = i => me.set(i, { seen: !look, v: null });
   const open = () => {
     phase = 'play'; hidden = !look; g.ids.forEach(fresh); g.stop();
-    if (time) par ? g.timer(R * (each + look), show) : g.timer(look || each, look ? hide : show);
+    if (time) par ? g.timer(R * (each + look), show) : g.timer(look ? (n < R / 2 ? Math.max(3000, look - n * 500) : look) : each, look ? hide : show);
   };
   const hide = () => { hidden = true; me.forEach(x => { x.seen = true; }); g.timer(each, show); };
   const send = i => {
@@ -128,8 +138,8 @@ function serie(g, { time, par }, { look = 0, each, make, draft, colour, panel })
     phone: i => {
       if (phase === 'show' || last().has(i)) return [mine(i).list.length ? mine(i) : p(T.noAnswer), !par && done[n].has(i) && p(T.nearBy(done[n].get(i).s, worth(done[n].get(i).s))), phase === 'show' ? par && g.table() : p(T.waitOthers)];
       const k = at(i), x = me.get(i);
-      if (!x.seen) return [p(T.roundOf(k + 1, R), 1), g.clock(), h(T.memLook), { t: 'tints', list: [{ g: goals[k] }] }, opts('seen', [[k, T.memHide]], { hot: 1 })];
-      return [p(T.roundOf(k + 1, R), 1), g.clock(), ...panel(x.v, goals[k], k), opts('ok', [[k, T.send]], { hot: 1, off: !x.v })];
+      if (!x.seen) return [p(T.roundOf(k + 1, R), 1), g.clock(), h(which(k) ? T.memMany : T.memLook), { t: 'tints', list: crowd[k].map((c, j) => ({ g: c, n: which(k) ? String(j + 1) : '' })) }, opts('seen', [[k, T.memHide]], { hot: 1 })];
+      return [p(T.roundOf(k + 1, R), 1), g.clock(), ...panel(x.v, goals[k], k, which(k)), opts('ok', [[k, T.send]], { hot: 1, off: !x.v })];
     },
     on(i, a, v) {
       if (i === null) return phase === 'play' ? show() : par || n === R - 1 ? g.end() : (n++, open());
@@ -149,10 +159,10 @@ function serie(g, { time, par }, { look = 0, each, make, draft, colour, panel })
 
 // Un indizio porta a una casella della tavolozza. Insieme: un indizio alla volta. In parallelo: scrivono tutti, poi ognuno indovina quelli degli altri.
 function indizi(g, { time, par }) {
-  const PT = [3, 2, 1, 1], MANY = 5, t = turns(g); let batch, todo, pick, phase, k;
+  const PT = [3, 2, 1, 1], MANY = 5, laps = giri(g), t = turns(g, laps); let batch, todo, pick, phase, k, lap = 0;
   const cur = i => todo.get(i).find(r => !r.ans.has(i)), count = i => todo.get(i).filter(r => r.ans.has(i)).length;
   const open = () => {
-    const who = !par ? [t.next()].filter(Boolean) : batch ? [] : g.shuffle(g.ids.filter(g.on));
+    const who = !par ? [t.next()].filter(Boolean) : lap++ < laps ? g.shuffle(g.ids.filter(g.on)) : [];
     if (!who.length) return g.end();
     batch = who.map(i => ({ who: i, goal: Math.floor(g.rand() * TILES.length), clue: '', ans: new Map() }));
     phase = 'clue'; time ? g.timer(90000, guess) : g.stop();
@@ -178,7 +188,7 @@ function indizi(g, { time, par }) {
     host: () => phase === 'clue' ? [big(par ? T.allWrite : T.clueBy(g.name(batch[0].who))), g.clock(), palette(), par && p(T.answers(batch.filter(r => r.clue).length, batch.length), 1), par ? next(T.enough) : ctl(['next', T.skipTurn, 'secondary'])]
       : phase === 'guess' ? (par ? [big(T.allGuess), g.clock(), { t: 'rows', bar: 1, rows: g.ids.map(i => [g.name(i), '', count(i), g.color(i)]) }, next(T.reveal)]
         : [quote(batch[0]), g.clock(), palette(), p(T.answers(batch[0].ans.size, g.live([batch[0].who])), 1), next(T.reveal)])
-      : [p(T.clueBy(g.name(batch[k].who)), 1), quote(batch[k]), shown(), g.table(), next(k < batch.length - 1 || (!par && t.left) ? T.next : T.standings)],
+      : [p(T.clueBy(g.name(batch[k].who)), 1), quote(batch[k]), shown(), g.table(), next(k < batch.length - 1 || (par ? lap < laps : t.left) ? T.next : T.standings)],
     phone: i => {
       if (phase === 'clue') {
         const r = batch.find(x => x.who === i);
@@ -211,9 +221,9 @@ const GAMES = [
 {
   id: 'impostore', min: 3,
   start(g) {
-    let n = 0, cat, word, bad, first, phase, votes, out, pick;
+    const R = g.many(5, 8); let n = 0, cat, word, bad, first, phase, votes, out, pick;
     const open = () => {
-      if (n++ >= 3) return g.end();
+      if (n++ >= R) return g.end();
       cat = g.draw('cat', Object.keys(C.PAROLE)); word = g.one(C.PAROLE[cat]);
       const live = g.ids.filter(g.on); bad = g.one(live); first = g.one(live);
       phase = 'talk'; votes = new Map(); g.stop();
@@ -235,10 +245,10 @@ const GAMES = [
     open();
     const verdict = () => out.length !== 1 || out[0] !== bad ? T.impFree(g.name(bad)) : pick === word ? T.impGuessed(g.name(bad)) : T.impLost(g.name(bad));
     return {
-      host: () => phase === 'talk' ? [p(T.roundOf(n, 3), 1), h(cat), big(T.starts(g.name(first))), p(T.impHow), next(T.impVote)]
+      host: () => phase === 'talk' ? [p(T.roundOf(n, R), 1), h(cat), big(T.starts(g.name(first))), p(T.impHow), next(T.impVote)]
         : phase === 'vote' ? [h(T.impWho), g.clock(), p(T.votes(votes.size, g.live()), 1), next(T.closeVote)]
         : phase === 'guess' ? [big(T.impCaught(g.name(bad))), p(T.impLast), g.clock()]
-        : [big(verdict()), p(T.impWord(word)), g.table(), next(n < 3 ? T.nextRound : T.standings)],
+        : [big(verdict()), p(T.impWord(word)), g.table(), next(n < R ? T.nextRound : T.standings)],
       phone: i => phase === 'talk' ? [h(cat), i === bad ? secret(T.impYou, T.impYouSub) : secret(word, T.impWordSub), p(T.starts(g.name(first)), 1)]
         : phase === 'vote' ? [h(T.impWho), g.clock(), others(g, i, 'v', votes.get(i))]
         : phase === 'guess' ? (i === bad ? [h(T.impYourGuess), g.clock(), opts('w', list[cat].map(w => [w, w]), { two: 1 })] : [big(T.impCaught(g.name(bad))), p(T.impWait)])
@@ -307,10 +317,10 @@ const GAMES = [
 {
   id: 'quiz', min: 2,
   start(g) {
-    let n = 0, q, o, ans, phase, fast;
+    const R = g.many(15, 25), HARD = g.many(5, 10); let n = 0, q, o, ans, phase, fast; // le ultime sono difficili
     const open = () => {
-      if (n++ >= 10) return g.end();
-      q = g.draw('quiz', C.QUIZ); o = g.shuffle(q.slice(1)); ans = new Map(); phase = 'ask'; fast = null; g.timer(20000, show);
+      if (n++ >= R) return g.end();
+      q = n > R - HARD ? g.draw('difficili', C.DIFFICILI) : g.draw('quiz', C.QUIZ); o = g.shuffle(q.slice(1)); ans = new Map(); phase = 'ask'; fast = null; g.timer(20000, show);
     };
     const show = () => {
       phase = 'show'; fast = [...ans].find(([, v]) => v === q[1])?.[0] ?? null;
@@ -319,7 +329,7 @@ const GAMES = [
     open();
     const list = i => opts('r', o.map(x => [x, x, phase === 'show' ? { hit: x === q[1], n: [...ans.values()].filter(v => v === x).length } : {}]), { keys: 1, sel: ans.get(i), off: phase === 'show' });
     return {
-      host: () => [p(T.questionOf(n, 10), 1), big(q[0]), g.clock(), list(), phase === 'show' && p(fast ? T.fastest(g.name(fast)) : T.nobodyKnew), next(phase === 'ask' ? T.timeUp : T.next)],
+      host: () => [p(T.questionOf(n, R), 1), big(q[0]), g.clock(), list(), phase === 'show' && p(fast ? T.fastest(g.name(fast)) : T.nobodyKnew), next(phase === 'ask' ? T.timeUp : T.next)],
       phone: i => [h(q[0]), g.clock(), list(i), phase === 'show' && p(ans.get(i) === q[1] ? (i === fast ? T.rightFast : T.right) : ans.has(i) ? T.wrong : T.noAnswer)],
       on(i, a, v) {
         if (i === null) return phase === 'ask' ? show() : open();
@@ -332,17 +342,17 @@ const GAMES = [
 {
   id: 'vietate', min: 4,
   start(g) {
-    const s = squadre(g); let n = 0, who, card, k = 0, phase = 'teams', log = [], skips;
-    const ready = () => { if (n++ >= 6) { s.pay(); return g.end(); } who = s.turn(); phase = 'ready'; g.stop(); };
+    const s = squadre(g), R = g.many(8, 12); let n = 0, who, card, k = 0, phase = 'teams', log = [], skips;
+    const ready = () => { if (n++ >= R) { s.pay(); return g.end(); } who = s.turn(); phase = 'ready'; g.stop(); };
     const go = () => { phase = 'play'; log = []; skips = 3; deal(); g.timer(60000, () => { phase = 'sum'; g.stop(); g.fx('boom'); }); };
     const deal = () => { card = g.draw('vietate', C.VIETATE); k++; };
     const show = () => ({ t: 'forbid', x: card[0], no: card.slice(1) });
     const lines = () => log.map(([w, r]) => p(`${w}: ${T.forbidLog[r]}`));
     return {
       host: () => phase === 'teams' ? [h(T.theTeams), s.lists(), next(T.begin)]
-        : phase === 'ready' ? [p(`${T.turnOf(n, 6)}: ${s.label()}`, 1), big(T.toPlay(g.name(who))), s.score(), next(T.startMinute)]
+        : phase === 'ready' ? [p(`${T.turnOf(n, R)}: ${s.label()}`, 1), big(T.toPlay(g.name(who))), s.score(), next(T.startMinute)]
         : phase === 'play' ? [p(s.label(), 1), big(T.speaks(g.name(who))), g.clock(), s.score(), ...lines().slice(-1), next(T.endTurn)]
-        : [h(T.timeUp), ...lines(), s.score(), next(n < 6 ? T.nextTurn : T.standings)],
+        : [h(T.timeUp), ...lines(), s.score(), next(n < R ? T.nextTurn : T.standings)],
       phone: i => phase === 'teams' ? [h(T.yourTeam(s.label(s.of(i)))), s.lists()]
         : phase === 'ready' ? (i === who ? [big(T.yourTurn), p(T.whenReady), opts('go', [['x', T.go]], { hot: 1 })] : [h(T.toPlay(g.name(who))), s.score()])
         : phase === 'play' ? (i === who ? [g.clock(), show(), opts('y', [[k, T.guessed]], { hot: 1 }), opts('s', [[k, T.skipN(skips)]], { off: !skips })]
@@ -363,7 +373,7 @@ const GAMES = [
 {
   id: 'verita', min: 3, spicy: 1,
   start(g) {
-    const t = turns(g, g.ids.length < 5 ? 2 : 1); let who, phase, kind, task, votes, ok;
+    const t = turns(g, giri(g)); let who, phase, kind, task, votes, ok;
     const open = () => { who = t.next(); if (!who) return g.end(); phase = 'pick'; votes = new Map(); g.stop(); };
     // Verità +1, obbligo +2. Chi si rifiuta paga pegno: nessun punto se lo fa, -1 se non lo fa.
     const close = () => { phase = 'end'; ok = passa(votes); g.add(who, kind === 'p' ? (ok ? 0 : -1) : ok ? (kind === 'v' ? 1 : 2) : 0); g.fx(ok ? 'ok' : 'no'); };
@@ -425,7 +435,7 @@ const GAMES = [
 {
   id: 'chisono', min: 3,
   start(g) {
-    const t = turns(g); let who, w, k = 0, got, phase;
+    const t = turns(g, giri(g)); let who, w, k = 0, got, phase;
     const open = () => { who = t.next(); if (!who) return g.end(); phase = 'ready'; g.stop(); };
     const deal = () => { w = g.draw('indovina', C.INDOVINA); k++; };
     const go = () => { phase = 'play'; got = 0; deal(); g.timer(90000, end); };
@@ -449,7 +459,7 @@ const GAMES = [
 },
 {
   id: 'probabile', min: 3, spicy: 1,
-  start: g => sondaggio(g, { rounds: 8, ask: () => { const x = C.likely(g.draw('probabile', C.PROBABILE)); return { x: () => x, o: g.ids.map(i => [i, g.name(i), { c: g.color(i) }]) }; } }),
+  start: g => sondaggio(g, { rounds: g.many(12, 18), ask: () => { const x = C.likely(g.draw('probabile', C.PROBABILE)); return { x: () => x, o: g.ids.map(i => [i, g.name(i), { c: g.color(i) }]) }; } }),
 },
 {
   id: 'patata', min: 3,
@@ -485,7 +495,7 @@ const GAMES = [
 {
   id: 'uno10', min: 3,
   start(g) {
-    const t = turns(g); let who, num, sit, ans, phase;
+    const t = turns(g, giri(g)); let who, num, sit, ans, phase;
     const open = () => { who = t.next(); if (!who) return g.end(); num = 1 + Math.floor(g.rand() * 10); sit = g.draw('volume', C.VOLUME); ans = new Map(); phase = 'act'; g.stop(); };
     const show = () => {
       phase = 'show'; let good = 0;
@@ -510,7 +520,7 @@ const GAMES = [
 {
   id: 'conosci', min: 3,
   start(g) {
-    const t = turns(g, g.ids.length < 5 ? 2 : 1); let who, q, ans, phase;
+    const t = turns(g, giri(g)); let who, q, ans, phase;
     const open = () => { who = t.next(); if (!who) return g.end(); q = g.draw('conosco', C.CONOSCO); ans = new Map(); phase = 'ask'; g.stop(); };
     const show = () => {
       if (!ans.has(who)) return open();
@@ -563,7 +573,7 @@ const GAMES = [
 {
   id: 'fortuna', min: 2,
   start(g) {
-    const ROUNDS = 5, bank = new Map(g.ids.map(i => [i, 0])); let n = 0, step, inside, pot, pick, phase, bad, risk;
+    const ROUNDS = g.many(7, 10), bank = new Map(g.ids.map(i => [i, 0])); let n = 0, step, inside, pot, pick, phase, bad, risk;
     const round = () => { if (n++ >= ROUNDS) { g.podium(bank); return g.end(); } inside = new Set(g.ids.filter(g.on)); pot = 0; step = 0; ask(); };
     const ask = () => { step++; risk = Math.min(.6, .05 + step * .07); pick = new Map(); phase = 'ask'; g.timer(15000, roll); };
     const roll = () => {
@@ -615,8 +625,8 @@ const GAMES = [
     const open = () => {
       const live = [...inside].filter(g.on);
       if (live.length < 2 || n >= MAX) return finish(live);
-      n++; const six = g.shuffle(C.OGGETTI).slice(0, 6); goal = six[0]; real = g.rand() < .65; not = g.rand() < .25;
-      order = C.order(real, not, goal[2]); grid = g.shuffle(six); ans = new Map(); phase = 'go';
+      n++; const some = g.shuffle(C.OGGETTI).slice(0, n > 12 ? 12 : n > 6 ? 9 : 6); goal = some[0]; real = g.rand() < .65; not = g.rand() < .25;
+      order = C.order(real, not, goal[2]); grid = g.shuffle(some); ans = new Map(); phase = 'go';
       g.timer(Math.max(2300, 5600 - n * 220), close); g.fx('tick'); g.say(order);
     };
     // Vince l'ultimo rimasto. Se escono tutti insieme vince Simon, e gli ultimi si consolano.
@@ -711,7 +721,7 @@ const GAMES = [
 {
   id: 'sintonia', min: 3,
   start(g) {
-    const t = turns(g); let who, s, goal, clue, ans, phase;
+    const t = turns(g, giri(g)); let who, s, goal, clue, ans, phase;
     const open = () => { who = t.next(); if (!who) return g.end(); s = g.draw('scale', C.SCALE); goal = 6 + Math.floor(g.rand() * 89); clue = ''; ans = new Map(); phase = 'clue'; g.stop(); };
     const show = () => {
       phase = 'show'; let sum = 0;
@@ -738,18 +748,18 @@ const GAMES = [
 },
 {
   id: 'preferiresti', min: 3, spicy: 1,
-  start: g => sondaggio(g, { rounds: 8, after: () => T.defend, ask: () => { const d = g.draw('dilemmi', C.DILEMMI); return { x: () => T.wouldYou, o: [['a', d[0]], ['b', d[1]]] }; } }),
+  start: g => sondaggio(g, { rounds: g.many(12, 18), after: () => T.defend, ask: () => { const d = g.draw('dilemmi', C.DILEMMI); return { x: () => T.wouldYou, o: [['a', d[0]], ['b', d[1]]] }; } }),
 },
 {
   id: 'trecose', min: 3,
   start(g) {
-    const t = turns(g, 2); let who, x, votes, phase, ok;
-    const open = () => { who = t.next(); if (!who) return g.end(); x = g.draw('tre', C.TRE); votes = new Map(); phase = 'ready'; g.stop(); };
-    const go = () => { phase = 'go'; g.timer(8000, () => { phase = 'judge'; g.stop(); g.fx('boom'); }); };
+    const t = turns(g, giri(g) + 1), played = new Map(), secs = () => Math.max(5, 9 - played.get(who)); let who, x, votes, phase, ok;
+    const open = () => { who = t.next(); if (!who) return g.end(); inc(played, who); x = g.draw('tre', C.TRE); votes = new Map(); phase = 'ready'; g.stop(); };
+    const go = () => { phase = 'go'; g.timer(secs() * 1000, () => { phase = 'judge'; g.stop(); g.fx('boom'); }); };
     const close = () => { phase = 'end'; ok = passa(votes); if (ok) g.add(who, 2); g.fx(ok ? 'ok' : 'no'); };
     open();
     return {
-      host: () => phase === 'ready' ? [big(T.toPlay(g.name(who))), p(T.threeReady), next(T.go)]
+      host: () => phase === 'ready' ? [big(T.toPlay(g.name(who))), p(T.threeReady(secs())), next(T.go)]
         : phase === 'go' ? [p(T.threeSay(g.name(who)), 1), big(x), g.clock()]
         : phase === 'judge' ? [h(x), big(T.threeValid), p(T.judged(votes.size, g.live([who])), 1), next(T.closeVote)]
         : [big(ok ? T.passed(g.name(who)) : T.failed(g.name(who))), g.table(), next(t.left ? T.next : T.standings)],
@@ -768,17 +778,17 @@ const GAMES = [
 {
   id: 'dizionario', min: 3,
   start(g) {
-    let n = 0, w, fakes, list, votes, phase;
-    const open = () => { if (n++ >= 4) return g.end(); w = g.draw('rare', C.RARE); fakes = new Map(); votes = new Map(); phase = 'write'; g.timer(180000, vote); };
+    const R = g.many(5, 8); let n = 0, w, fakes, list, votes, phase;
+    const open = () => { if (n++ >= R) return g.end(); w = g.draw('rare', C.RARE); fakes = new Map(); votes = new Map(); phase = 'write'; g.timer(180000, vote); };
     const vote = () => { list = g.shuffle([['vero', w[1]], ...fakes]); phase = 'vote'; g.timer(90000, show); };
     // Un punto a chi trova la definizione vera, uno all'autore per ogni voto ricevuto.
     const show = () => { phase = 'show'; g.stop(); votes.forEach((v, i) => g.add(v === 'vero' ? i : v, 1)); g.fx('ok'); };
     open();
     const res = () => opts('', list.map(([k, x]) => [k, x, { hit: k === 'vero', n: [...votes.values()].filter(v => v === k).length, by: k === 'vero' ? T.dicTrue : T.dicBy(g.name(k)) }]), { off: true });
     return {
-      host: () => [p(T.roundOf(n, 4), 1), big(w[0]), phase !== 'show' && g.clock(),
+      host: () => [p(T.roundOf(n, R), 1), big(w[0]), phase !== 'show' && g.clock(),
         phase === 'write' ? p(T.answers(fakes.size, g.live()), 1) : phase === 'vote' ? opts('', list.map(([k, x]) => [k, x]), { off: true, keys: 1 }) : res(),
-        next(phase === 'write' ? T.impVote : phase === 'vote' ? T.reveal : n < 4 ? T.nextRound : T.standings)],
+        next(phase === 'write' ? T.impVote : phase === 'vote' ? T.reveal : n < R ? T.nextRound : T.standings)],
       phone: i => phase === 'write' ? (fakes.has(i) ? [big(w[0]), p(T.dicIn)] : [big(w[0]), g.clock(), p(T.dicHow), { t: 'in', a: 'd', n: 1, max: 90, ph: T.dicPh, go: T.send }])
         // Le chiavi sono posizioni: l'id dell'autore non deve arrivare sui telefoni prima del voto.
         : phase === 'vote' ? [h(T.dicWhich(w[0])), g.clock(), opts('v', list.map(([k, x], j) => [j, x, { off: k === i }]), { keys: 1, sel: votes.has(i) ? list.findIndex(l => l[0] === votes.get(i)) : undefined })]
@@ -800,7 +810,7 @@ const GAMES = [
     return serie(g, set, {
       look: 5000, each: 40000, make: () => hsl([360, 60, 45].map((x, k) => [0, 35, 30][k] + Math.floor(g.rand() * x))), colour: dial.hex,
       draft: (x, a, v) => a === 'd' && Array.isArray(v) ? dial.max.map((m, k) => clamp(v[k], 0, m)) : x,
-      panel: (x, goal, k) => [h(T.memBuild), { t: 'dial', a: 'd', k, mode }],
+      panel: (x, goal, k, which) => [h(which ? T.memWhich(which) : T.memBuild), { t: 'dial', a: 'd', k, mode }],
     });
   }),
 },
@@ -808,7 +818,13 @@ const GAMES = [
   id: 'filtri', min: 2,
   // Il colore nasce sovrapponendo le stesse tessere che hanno i giocatori: si può sempre rifare esatto.
   start: g => preparo(g, null, set => serie(g, set, {
-    each: 60000, make: k => stack(Array.from({ length: [2, 3, 3, 4, 5][k] }, () => Math.floor(g.rand() * FILTERS.length))), colour: stack,
+    each: 60000, colour: stack,
+    // Da due a sei tessere, di tipi diversi. Si scartano i colori quasi neri, dove una tessera in più non si nota.
+    make: (k, R) => {
+      const n = 2 + Math.round(k * 4 / (R - 1)); let l, tries = 0;
+      do l = Array.from({ length: n }, () => Math.floor(g.rand() * FILTERS.length)); while ((new Set(l).size < Math.min(3, 1 + Math.floor(n / 2)) || near(stack(l), '#000000') > 20) && ++tries < 50);
+      return stack(l);
+    },
     draft: (x, a, v) => {
       if (a === 't' && Number.isInteger(v) && FILTERS[v] && (x?.length ?? 0) < LAYERS) return [...x ?? [], v];
       if (a === 'u' && x) return v === 'all' || x.length < 2 ? null : x.slice(0, -1);

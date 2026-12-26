@@ -14,7 +14,7 @@ function begin(n, id, want = {}, seed = 4) {
   w.room.hostAction('next'); return w;
 }
 const clock = w => !!find(w.host, 'time');
-const layers = goal => { const go = l => near(stack(l), goal) === 100 && stack(l) === goal ? l : l.length < 5 ? FILTERS.map((_, k) => k).filter(k => k >= (l.at(-1) ?? 0)).reduce((r, k) => r ?? go([...l, k]), null) : null; return go([]); };
+const layers = goal => { const go = l => near(stack(l), goal) === 100 && stack(l) === goal ? l : l.length < 6 ? FILTERS.map((_, k) => k).filter(k => k >= (l.at(-1) ?? 0)).reduce((r, k) => r ?? go([...l, k]), null) : null; return go([]); };
 
 test('colori: tavolozza, filtri e somiglianza', () => {
   assert.equal(new Set(TILES).size, TILES.length); for (const c of TILES) assert.match(c, /^#[0-9a-f]{6}$/);
@@ -76,16 +76,27 @@ test('Che tinta è?, a memoria: cursori RGB scelti dalle impostazioni o prima di
   w.room.setOpt('rgb'); assert.equal(find(w.phones.get(1), 'dial').mode, 'rgb', 'non cambia a partita in corso');
   w.act(1, 'd', [255, 999, 0]); w.act(1, 'ok', 0); assert.equal(find(w.phones.get(1), 'tints').list[0].c, '#ffff00');
 });
+test('Che tinta è?, a memoria: nella seconda metà si guardano più colori e si scopre dopo quale rifare', () => {
+  const w = begin(2, 'tinta', { alt: true, time: false }), seen = [];
+  for (let k = 0; k < 8; k++) {
+    const list = find(w.phones.get(1), 'tints').list; seen.push(list.length); assert.equal(new Set(list.map(x => x.g)).size, list.length);
+    for (const i of [1, 2]) w.act(i, 'seen', k);
+    const n = JSON.stringify(w.phones.get(1).b).match(/colore (\d)/)?.[1]; assert.equal(!!n, list.length > 1);
+    for (const i of [1, 2]) { w.act(i, 'd', [9, 50, 50]); w.act(i, 'ok', k); }
+    assert.equal(find(w.host, 'tints').list[0].g, list[n ? n - 1 : 0].g); w.room.hostAction('next');
+  }
+  assert.deepEqual(seen, [1, 1, 1, 1, 2, 2, 3, 3]); assert.equal(w.host.phase, 'end');
+});
 test('Filtri colorati: ogni colore si può rifare esatto e vale 3 punti', () => {
   for (const par of [false, true]) for (let seed = 1; seed < 8; seed++) {
     const w = begin(2, 'filtri', { par, time: false }, seed);
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 8; k++) {
       const goal = find(w.phones.get(1), 'mix').g, l = layers(goal); assert.ok(l, goal);
       l.forEach(x => w.act(1, 't', x)); w.act(1, 'ok', k); assert.equal(score(w, 1), 3 * (k + 1));
       if (!par) { w.act(2, 't', 0); w.act(2, 'ok', k); w.room.hostAction('next'); }
     }
     // In parallelo chi è veloce finisce senza aspettare: l'altro è ancora al primo colore.
-    if (par) { assert.equal(find(w.phones.get(1), 'tints').list.length, 5); assert.equal(find(w.host, 'rows').rows[1][2], 0); assert.ok(find(w.phones.get(2), 'mix')); w.room.hostAction('next'); w.room.hostAction('next'); }
+    if (par) { assert.equal(find(w.phones.get(1), 'tints').list.length, 8); assert.equal(find(w.host, 'rows').rows[1][2], 0); assert.ok(find(w.phones.get(2), 'mix')); w.room.hostAction('next'); w.room.hostAction('next'); }
     assert.equal(w.host.phase, 'end');
   }
 });

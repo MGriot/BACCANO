@@ -135,6 +135,37 @@ tea|cup|milk|biscuit|bag
 zombie|dead|brain|walk|bite
 `);
 
+// Hard ones, for the end of the quiz.
+export const DIFFICILI = P(`
+Which letter is the chemical symbol for tungsten?|W|T|U|Y
+How many keys does a modern piano have?|88|76|92|100
+What is the capital of New Zealand?|Wellington|Auckland|Christchurch|Hamilton
+What is the capital of Turkey?|Ankara|Istanbul|Izmir|Antalya
+Who wrote "One Hundred Years of Solitude"?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Pablo Neruda
+Which planet spins almost lying on its side?|Uranus|Neptune|Saturn|Mars
+In what year did the Titanic sink?|1912|1905|1918|1923
+What do the interior angles of a pentagon add up to?|540°|360°|480°|720°
+What is the smallest prime number?|2|1|3|0
+What is the atomic number of carbon?|6|12|8|4
+Which strait separates Asia from North America?|Bering|Magellan|Gibraltar|Hormuz
+Who composed "The Four Seasons"?|Vivaldi|Mozart|Bach|Handel
+In what year did the Western Roman Empire fall?|476|410|395|1453
+Where is the smallest bone in the human body?|Ear|Nose|Hand|Foot
+What is the currency of Poland?|Złoty|Koruna|Forint|Leu
+What is the capital of Kazakhstan?|Astana|Almaty|Tashkent|Bishkek
+About how many minutes does sunlight take to reach Earth?|8|1|24|60
+Who painted "Guernica"?|Picasso|Dalí|Miró|Goya
+What is the deepest lake in the world?|Baikal|Tanganyika|Victoria|Superior
+How many symphonies did Beethoven complete?|9|5|7|12
+What is the hottest planet in the Solar System?|Venus|Mercury|Mars|Jupiter
+In which country is Angkor Wat?|Cambodia|Thailand|Vietnam|Indonesia
+Who discovered penicillin?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch
+What is the square root of 169?|13|12|14|17
+Who painted "The Starry Night"?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+Which sea has no coastline?|Sargasso Sea|Coral Sea|Caspian Sea|Red Sea
+How many moons does Mars have?|2|0|1|4
+What is the capital of Morocco?|Rabat|Casablanca|Marrakesh|Fez
+`);
 export const QUIZ = P(`
 What is the largest planet in the Solar System?|Jupiter|Saturn|Neptune|Earth
 Which country gave the Statue of Liberty to the USA?|France|Spain|Italy|Germany

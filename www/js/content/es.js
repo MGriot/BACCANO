@@ -117,6 +117,37 @@ selfi|foto|móvil|uno mismo|palo
 karaoke|cantar|micrófono|canción|bar
 maleta|viaje|ropa|ruedas|hacer
 `);
+// Las difíciles, para el final del quiz.
+export const DIFFICILI = P(`
+¿Qué letra es el símbolo químico del wolframio?|W|T|U|Y
+¿Cuántas teclas tiene un piano moderno?|88|76|92|100
+¿Cuál es la capital de Nueva Zelanda?|Wellington|Auckland|Christchurch|Hamilton
+¿Cuál es la capital de Turquía?|Ankara|Estambul|Esmirna|Antalya
+¿Quién escribió "Cien años de soledad"?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Pablo Neruda
+¿Qué planeta gira casi tumbado de lado?|Urano|Neptuno|Saturno|Marte
+¿En qué año se hundió el Titanic?|1912|1905|1918|1923
+¿Cuánto suman los ángulos interiores de un pentágono?|540°|360°|480°|720°
+¿Cuál es el número primo más pequeño?|2|1|3|0
+¿Cuál es el número atómico del carbono?|6|12|8|4
+¿Qué estrecho separa Asia de América del Norte?|Bering|Magallanes|Gibraltar|Ormuz
+¿Quién compuso "Las cuatro estaciones"?|Vivaldi|Mozart|Bach|Händel
+¿En qué año cayó el Imperio romano de Occidente?|476|410|395|1453
+¿Dónde está el hueso más pequeño del cuerpo humano?|Oído|Nariz|Mano|Pie
+¿Cuál es la moneda de Polonia?|Esloti|Corona|Forinto|Leu
+¿Cuál es la capital de Kazajistán?|Astaná|Almatý|Taskent|Biskek
+¿Cuántos minutos tarda más o menos la luz del Sol en llegar a la Tierra?|8|1|24|60
+¿Quién pintó el "Guernica"?|Picasso|Dalí|Miró|Goya
+¿Cuál es el lago más profundo del mundo?|Baikal|Tanganica|Victoria|Superior
+¿Cuántas sinfonías completó Beethoven?|9|5|7|12
+¿Cuál es el planeta más caliente del Sistema Solar?|Venus|Mercurio|Marte|Júpiter
+¿En qué país está Angkor Wat?|Camboya|Tailandia|Vietnam|Indonesia
+¿Quién descubrió la penicilina?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch
+¿Cuál es la raíz cuadrada de 169?|13|12|14|17
+¿Quién pintó "La noche estrellada"?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+¿Qué mar no tiene costas?|Mar de los Sargazos|Mar del Coral|Mar Caspio|Mar Rojo
+¿Cuántas lunas tiene Marte?|2|0|1|4
+¿Cuál es la capital de Marruecos?|Rabat|Casablanca|Marrakech|Fez
+`);
 export const QUIZ = P(`
 ¿Cuál es el planeta más grande del Sistema Solar?|Júpiter|Saturno|Neptuno|Tierra
 ¿En qué ciudad está la Sagrada Familia?|Barcelona|Madrid|Sevilla|Valencia

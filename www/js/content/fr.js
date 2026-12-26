@@ -118,6 +118,37 @@ karaoké|chanter|micro|chansons|écran
 valise|voyage|vêtements|roulettes|faire
 grève|train|travail|syndicat|manifestation
 `);
+// Les difficiles, pour la fin du quiz.
+export const DIFFICILI = P(`
+Quelle lettre est le symbole chimique du tungstène ?|W|T|U|Y
+Combien de touches a un piano moderne ?|88|76|92|100
+Quelle est la capitale de la Nouvelle-Zélande ?|Wellington|Auckland|Christchurch|Hamilton
+Quelle est la capitale de la Turquie ?|Ankara|Istanbul|Izmir|Antalya
+Qui a écrit « Cent ans de solitude » ?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Pablo Neruda
+Quelle planète tourne presque couchée sur le côté ?|Uranus|Neptune|Saturne|Mars
+En quelle année le Titanic a-t-il coulé ?|1912|1905|1918|1923
+Combien font les angles intérieurs d'un pentagone additionnés ?|540°|360°|480°|720°
+Quel est le plus petit nombre premier ?|2|1|3|0
+Quel est le numéro atomique du carbone ?|6|12|8|4
+Quel détroit sépare l'Asie de l'Amérique du Nord ?|Béring|Magellan|Gibraltar|Ormuz
+Qui a composé « Les Quatre Saisons » ?|Vivaldi|Mozart|Bach|Haendel
+En quelle année l'Empire romain d'Occident est-il tombé ?|476|410|395|1453
+Où se trouve le plus petit os du corps humain ?|L'oreille|Le nez|La main|Le pied
+Quelle est la monnaie de la Pologne ?|Le złoty|La couronne|Le forint|Le leu
+Quelle est la capitale du Kazakhstan ?|Astana|Almaty|Tachkent|Bichkek
+Combien de minutes environ la lumière du Soleil met-elle pour atteindre la Terre ?|8|1|24|60
+Qui a peint « Guernica » ?|Picasso|Dalí|Miró|Goya
+Quel est le lac le plus profond du monde ?|Le Baïkal|Le Tanganyika|Le lac Victoria|Le lac Supérieur
+Combien de symphonies Beethoven a-t-il achevées ?|9|5|7|12
+Quelle est la planète la plus chaude du Système solaire ?|Vénus|Mercure|Mars|Jupiter
+Dans quel pays se trouve Angkor Vat ?|Le Cambodge|La Thaïlande|Le Viêt Nam|L'Indonésie
+Qui a découvert la pénicilline ?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch
+Quelle est la racine carrée de 169 ?|13|12|14|17
+Qui a peint « La Nuit étoilée » ?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+Quelle mer n'a pas de côtes ?|La mer des Sargasses|La mer de Corail|La mer Caspienne|La mer Rouge
+Combien de lunes a Mars ?|2|0|1|4
+Quelle est la capitale du Maroc ?|Rabat|Casablanca|Marrakech|Fès
+`);
 export const QUIZ = P(`
 Quelle est la plus grande planète du Système solaire ?|Jupiter|Saturne|Neptune|La Terre
 Quel est le plus long fleuve de France ?|La Loire|La Seine|Le Rhône|La Garonne

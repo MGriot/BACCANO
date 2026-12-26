@@ -124,6 +124,37 @@ sciopero|treni|lavoratori|protesta|venerdì
 arbitro|fischietto|cartellino|partita|regole
 `);
 
+// Quelle difficili, per il finale del quiz.
+export const DIFFICILI = P(`
+Quale lettera è il simbolo chimico del tungsteno?|W|T|U|Y
+Quanti tasti ha un pianoforte moderno?|88|76|92|100
+Qual è la capitale della Nuova Zelanda?|Wellington|Auckland|Christchurch|Hamilton
+Qual è la capitale della Turchia?|Ankara|Istanbul|Smirne|Adalia
+Chi ha scritto "Cent'anni di solitudine"?|Gabriel García Márquez|Mario Vargas Llosa|Jorge Luis Borges|Pablo Neruda
+Quale pianeta ruota quasi sdraiato su un fianco?|Urano|Nettuno|Saturno|Marte
+In che anno affondò il Titanic?|1912|1905|1918|1923
+Quanto fa la somma degli angoli interni di un pentagono?|540°|360°|480°|720°
+Qual è il più piccolo numero primo?|2|1|3|0
+Qual è il numero atomico del carbonio?|6|12|8|4
+Quale stretto separa l'Asia dal Nord America?|Bering|Magellano|Gibilterra|Hormuz
+Chi ha composto "Le quattro stagioni"?|Vivaldi|Mozart|Bach|Händel
+In che anno cadde l'Impero romano d'Occidente?|476|410|395|1453
+Dove si trova l'osso più piccolo del corpo umano?|Orecchio|Naso|Mano|Piede
+Qual è la moneta della Polonia?|Złoty|Corona|Fiorino|Leu
+Qual è la capitale del Kazakistan?|Astana|Almaty|Tashkent|Bishkek
+Quanti minuti impiega circa la luce del Sole per arrivare sulla Terra?|8|1|24|60
+Chi ha dipinto "Guernica"?|Picasso|Dalí|Miró|Goya
+Qual è il lago più profondo del mondo?|Bajkal|Tanganica|Vittoria|Superiore
+Quante sinfonie completò Beethoven?|9|5|7|12
+Qual è il pianeta più caldo del Sistema solare?|Venere|Mercurio|Marte|Giove
+In quale paese si trova Angkor Wat?|Cambogia|Thailandia|Vietnam|Indonesia
+Chi scoprì la penicillina?|Alexander Fleming|Louis Pasteur|Marie Curie|Robert Koch
+Qual è la radice quadrata di 169?|13|12|14|17
+Chi ha dipinto "Notte stellata"?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+Quale mare non è bagnato da nessuna costa?|Mar dei Sargassi|Mar dei Coralli|Mar Caspio|Mar Rosso
+Quante lune ha Marte?|2|0|1|4
+Qual è la capitale del Marocco?|Rabat|Casablanca|Marrakech|Fès
+`);
 export const QUIZ = P(`
 Quale pianeta è il più grande del Sistema solare?|Giove|Saturno|Nettuno|Terra
 In quale città si trova la Mole Antonelliana?|Torino|Milano|Genova|Bologna

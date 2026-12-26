@@ -78,7 +78,7 @@ Le regole complete sono nell'app e nella documentazione. I punteggi sono adattat
 | Mercante in fiera | Fortuna | 3+ |  | [it](https://it.wikipedia.org/wiki/Mercante_in_fiera) |
 | Sintonia | Da indovinare | 3+ | Wavelength (CMYK) | [en](https://en.wikipedia.org/wiki/Wavelength_(game)) |
 | Preferiresti | Per conoscersi | 3+ |  | [en](https://en.wikipedia.org/wiki/Would_you_rather) |
-| Tre cose in otto secondi | Riflessi | 3+ | 5 Second Rule | regole proprie |
+| Tre cose al volo | Riflessi | 3+ | 5 Second Rule | regole proprie |
 | Il gioco del dizionario | Da indovinare | 3+ | Balderdash | [it](https://it.wikipedia.org/wiki/Gioco_del_dizionario), [en](https://en.wikipedia.org/wiki/Fictionary) |
 | Che tinta è? | Da indovinare | 2+ | Hues and Cues | regole proprie |
 | Filtri colorati | Riflessi | 2+ | Iro Karuta | regole proprie |

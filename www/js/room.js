@@ -13,7 +13,7 @@ export class Room {
   constructor({ send, onHost, onFx = () => {}, rand = Math.random, setTimer = (f, ms) => setTimeout(f, ms), clearTimer = i => clearTimeout(i), now = () => Date.now() }) {
     Object.assign(this, { send, onHost, onFx, rand, setTimer, clearTimer, now });
     this.players = new Map(); this.byCid = new Map(); this.decks = new Map();
-    this.opt = { spicy: false, missions: false, rgb: false };
+    this.opt = { spicy: false, missions: false, long: false, rgb: false };
     this.phase = 'lobby'; this.game = null; this.def = null; this.seq = 0; this.clockId = 0; this.lastGames = []; this.news = null;
     this.saved = {}; // varianti scelte per ogni gioco
     this.memory = new Map(); // punti per token, per ritrovarli se il tavolo si riavvia
@@ -189,7 +189,7 @@ export class Room {
   toolbox() {
     const P = id => this.players.get(id), run = this.runId = (this.runId || 0) + 1;
     const g = {
-      ids: this.ids, rand: this.rand, saved: this.saved[this.def.id] ??= {}, opt: this.opt, name: id => P(id)?.name ?? '?', color: id => P(id)?.c, on: id => !!P(id)?.online,
+      ids: this.ids, rand: this.rand, saved: this.saved[this.def.id] ??= {}, opt: this.opt, many: (normal, long) => this.opt.long ? long : normal, name: id => P(id)?.name ?? '?', color: id => P(id)?.c, on: id => !!P(id)?.online,
       one: l => this.one(l), shuffle: l => this.shuffle(l), draw: (k, l) => this.draw(k, l),
       add: (id, n) => { const x = P(id); if (x) { x.score += n; x.last += n; } },
       podium: m => [...new Set([...m.values()].sort((a, b) => b - a))].slice(0, 3).forEach((v, k) => m.forEach((n, id) => { if (n === v && n > 0) g.add(id, [5, 3, 1][k]); })),

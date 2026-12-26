@@ -35,7 +35,7 @@ test('ogni lingua ha tutti i contenuti, nel formato giusto', () => {
   for (const l of LINGUE) {
     const c = content[l]; assert.deepEqual(Object.keys(c).sort(), Object.keys(content.it).sort());
     assert.equal(c.SMORFIA.length, 90); assert.equal(c.OGGETTI.length, 40); assert.equal(new Set(c.OGGETTI.map(o => o[1])).size, 40); assert.equal(new Set(c.OGGETTI.map(o => o[0])).size, 40);
-    for (const q of [...c.QUIZ, ...c.CONOSCO, ...c.VIETATE]) { assert.equal(q.length, 5, `${l}: ${q}`); assert.equal(new Set(q).size, 5, `${l}: ${q}`); assert.ok(q.every(Boolean)); }
+    for (const q of [...c.QUIZ, ...c.DIFFICILI, ...c.CONOSCO, ...c.VIETATE]) { assert.equal(q.length, 5, `${l}: ${q}`); assert.equal(new Set(q).size, 5, `${l}: ${q}`); assert.ok(q.every(Boolean)); }
     for (const q of [...c.DILEMMI, ...c.SCALE, ...c.RARE]) assert.equal(q.length, 2, `${l}: ${q}`);
     for (const [k, v] of Object.entries(c.PAROLE)) assert.equal(new Set(v).size, 8, `${l}: ${k}`);
   }

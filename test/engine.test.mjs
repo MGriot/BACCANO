@@ -3,7 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { LOCAL, Room, catalog } from '../www/js/room.js';
 import { ticket } from '../www/js/games.js';
-import { check, pick, rng, world } from './robots.mjs';
+import { DIFFICILI } from '../www/js/content/it.js';
+import { check, pick, play, rng, world } from './robots.mjs';
 
 test('con soli valori malevoli non si rompe niente', () => {
   const bad = [null, undefined, -1, 1e9, '', 'x', [], [null], {}, { src: 'javascript:alert(1)', x: 1 }, '__proto__', ['a', 'b'], true];
@@ -54,6 +55,16 @@ test('ingressi: nomi doppi, stanza piena, rientro con gli stessi punti, telefono
   assert.equal(v.phones.get(8).me.s, 7); assert.equal(v.room.players.size, 3);
   v.advance(30000); v.act(2, 'zitto'); v.room.sweep(); assert.deepEqual(v.host.roster.map(x => x.on), [false, true, false]);
   v.room.kick('p2'); assert.equal(v.room.players.size, 2);
+});
+test('partite lunghe: tutti i giochi arrivano in fondo e i round aumentano', () => {
+  for (const g of catalog) for (const n of [g.min, 7]) { const w = world(n, 70 + n, { mix: true }); w.room.setOpt('long'); play(w, g.id); }
+  const rounds = (id, long) => { const w = world(4, 5); if (long) w.room.setOpt('long'); w.room.hostAction('start', id); let max = 0; for (let k = 0; k < 400 && w.host.phase === 'game'; k++) { max = Math.max(max, +(JSON.stringify(w.host.b).match(/\d+ (?:di|su) (\d+)/)?.[1] || 0)); w.room.hostAction('next'); } return max; };
+  assert.deepEqual(['quiz', 'preferiresti', 'dizionario'].map(id => [rounds(id, false), rounds(id, true)]), [[15, 25], [12, 18], [5, 8]]);
+});
+test('quiz: le difficili arrivano solo alla fine', () => {
+  const w = world(2, 6), hard = new Set(DIFFICILI.map(q => q[0])), got = []; w.room.hostAction('start', 'quiz');
+  while (w.host.phase === 'game') { got.push(hard.has(w.host.b.find(b => b.t === 'big').x)); w.room.hostAction('next'); w.room.hostAction('next'); }
+  assert.deepEqual(got, Array.from({ length: 15 }, (_, k) => k >= 10));
 });
 test('missioni segrete e domande pepate', () => {
   const w = world(3, 2); w.room.setOpt('missions'); const m = w.phones.get(2).mission; assert.ok(m);
